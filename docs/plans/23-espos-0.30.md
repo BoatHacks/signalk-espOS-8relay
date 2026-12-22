@@ -56,10 +56,10 @@ them. Plan [24](24-idf-6.1-espos-0.45.md) does the rest.
   rollback works.
 
 ## Implementation Steps
-- [ ] Record the 0.4.0 RAM baseline
+- [x] Record the 0.4.0 RAM baseline
 - [x] Pins, lock file, delete the vendored `espos_n2k` and the workaround
-- [ ] Build and host tests
-- [ ] USER_MANUAL (setup access point, API key), SPEC, CHANGELOG
+- [x] Build and host tests
+- [x] USER_MANUAL (setup access point, API key), SPEC, CHANGELOG
 - [ ] Hardware run, including OTA from 0.4.0
 
 ## Results, 2026-12-22
@@ -70,3 +70,14 @@ them. Plan [24](24-idf-6.1-espos-0.45.md) does the rest.
 - Defaults reviewed: `wifi.stall_s` 0, `wifi.portal_online` off, power-cycle
   recovery on; the rest as espOS ships them.
 - Host tests not run (they need Linux). Nothing tested on a board.
+
+## Hardware run, 2026-12-22 (v0.5.0-testing.1, board `espos-cf28`, WiFi only)
+- OTA from 0.4.0 on the testing channel: installed, confirmed, settings
+  kept, SignalK connected without a new access request, relay data on N2K.
+- Rollback to 0.4.0 worked with settings intact; reinstall worked.
+- Host tests passed in CI.
+- Free internal RAM: 0.4.0 70379 bytes (lowest 39828 after 6.5 days);
+  testing build 63819 after 6 minutes (lowest 22744, alarm below 12 KB).
+- Still open: Ethernet only and both, SignalK PUT on both trees, N2K
+  fast-packet receive, web pages in a browser, relay state across OTA (all
+  relays were off), RAM over a day or more.
