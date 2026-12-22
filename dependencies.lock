@@ -384,7 +384,7 @@ dependencies:
       type: service
     version: 0.45.1
   ttlappalainen/nmea2000:
-    component_hash: 6f212d014b95d29a222cfaac7cfd16b2de73cd5020025704f7400956fde17179
+    component_hash: 24102e8d790203e5c50164580d991826b055298fc9d27ceff369635dc4678401
     dependencies: []
     source:
       git: https://github.com/ttlappalainen/NMEA2000.git
