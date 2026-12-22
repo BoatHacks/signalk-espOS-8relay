@@ -109,8 +109,9 @@ settings are in the web page under *Firmware updates*.
   which every release updates. To turn update checks off, empty it; the
   board won't fill it in again.
 - **Channel.** *stable* (the default) offers full releases only. *beta*
-  also offers pre-releases (test builds). Change the *Channel* setting to
-  choose.
+  also offers pre-releases. *testing* offers only unfinished builds for a
+  test board (versions with `-testing` in them); don't set it on a boat.
+  Change the *Channel* setting to choose.
 - **Checking and installing.** The board checks shortly after start and
   then every *Check interval* (24 h). A newer build is shown in the web
   page; you install it from there. *Install automatically* (off by
@@ -144,10 +145,10 @@ hardware*:
 5. Secure it. In espOS's settings, set an **API key** (security settings)
    and an **Access point password** (WiFi, 8 to 63 characters). The setup
    access point doesn't ask for the API key, so while it is open, anyone
-   who can join it can switch the relays and change every setting. It is
-   up all the time on an Ethernet-only board (WiFi station off), and on
-   any board after 90 seconds without a WiFi connection. With the
-   password set, only someone who knows it can join. Keep both somewhere
+   who can join it can switch the relays and change every setting (once an
+   API key is set, the access point asks for it too). It comes up after 90
+   seconds without a WiFi connection, unless Ethernet is connected. With
+   the password set, only someone who knows it can join. Keep both somewhere
    safe: the password is what you'll need for the BOOT button recovery in
    section 8.
 
@@ -277,7 +278,7 @@ overrides.
 | Buzzer on events | Off | Chirp on boot, a BOOT-button action, a relay switching on/off, or an input changing (section 7.7). Separate from *Buzzer on alarm*. |
 | Interlock dead time | 100 ms | How long an interlocked relay's partner stays off before it switches on (0–2000 ms). Applies to every interlocked pair (section 6.3). |
 | Input alarms on NMEA 2000 | On | Also raise input alarms as NMEA 2000 alerts (section 7.3). Applies at once. |
-| Ethernet enabled | On | Off = WiFi only. To use Ethernet only, turn off espOS's WiFi "Station enabled" setting instead; the setup access point then stays up, so set its password (section 4, step 5). |
+| Ethernet enabled | On | Off = WiFi only. To use Ethernet only, turn off espOS's WiFi "Station enabled" setting instead. No setup access point appears while Ethernet is connected, unless you turn on espOS's WiFi setting "Access point while online". |
 
 ### 6.6 Schedules
 
@@ -630,6 +631,13 @@ schedule actually behaves once it's set up:
   input override last set stands until the schedule's next transition.
 
 ## 8. Troubleshooting
+
+### A forgotten API key
+
+Switch the board off and on three times, leaving it on for less than 20
+seconds each time. The setup access point then accepts changes without the
+API key for 10 minutes (its WiFi password still applies), so you can set a
+new one. If Ethernet is connected, unplug it first.
 
 ### Recovering a board that's lost its network, with the BOOT button
 

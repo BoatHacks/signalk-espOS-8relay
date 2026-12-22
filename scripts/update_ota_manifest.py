@@ -10,13 +10,14 @@ The format is espOS's (espos_ota_manifest.h, docs/ota.md upstream):
 
 A board picks the highest version on its channel (default "stable") for its
 app and target. A full release is added to both "stable" and "beta", so beta
-boards are offered it too; a pre-release to "beta" only. Re-adding a version
+boards are offered it too; a pre-release to "beta" only; a testing build to
+"testing" only, which no board follows unless someone sets it. Re-adding a version
 replaces its entries. Only the newest KEEP builds per channel are kept, so
 the file stays far below the 16 KB espOS reads.
 
     update_ota_manifest.py --manifest manifest.json --version v0.1.0 \
         --url https://.../signalk-espOS-8relay-v0.1.0-ota.bin \
-        --image dist/signalk-espOS-8relay-v0.1.0-ota.bin [--prerelease] \
+        --image dist/signalk-espOS-8relay-v0.1.0-ota.bin [--prerelease | --testing] \
         [--notes "..."]
 """
 
@@ -49,7 +50,7 @@ def version_key(v):
     return (core, 0 if rest else 1, rest)
 
 
-def add_build(manifest, version, url, size, sha256, notes, prerelease, keep=KEEP):
+def add_build(manifest, version, url, size, sha256, notes, prerelease, keep=KEEP, testing=False):
     if len(version) > VERSION_MAX:
         raise ValueError(f"version longer than {VERSION_MAX} characters: {version}")
     if len(url) > URL_MAX:
@@ -59,7 +60,10 @@ def add_build(manifest, version, url, size, sha256, notes, prerelease, keep=KEEP
         while len(notes.encode()) > NOTES_MAX - 3:
             notes = notes[:-1]
         notes = notes.rstrip() + "..."
-    channels = ["beta"] if prerelease else ["stable", "beta"]
+    if testing:
+        channels = ["testing"]
+    else:
+        channels = ["beta"] if prerelease else ["stable", "beta"]
     builds = [b for b in manifest.get("builds", []) if b.get("version") != version]
     for ch in channels:
         builds.append({"target": TARGET, "channel": ch, "version": version, "url": url,
@@ -81,6 +85,7 @@ def main(argv=None):
     ap.add_argument("--image", required=True, help="the OTA image, for size and SHA-256")
     ap.add_argument("--notes", default="")
     ap.add_argument("--prerelease", action="store_true")
+    ap.add_argument("--testing", action="store_true")
     ap.add_argument("--keep", type=int, default=KEEP)
     a = ap.parse_args(argv)
 
@@ -93,7 +98,7 @@ def main(argv=None):
     with open(a.image, "rb") as f:
         data = f.read()
     out = add_build(manifest, a.version, a.url, len(data), hashlib.sha256(data).hexdigest(),
-                    a.notes, a.prerelease, a.keep)
+                    a.notes, a.prerelease, a.keep, a.testing)
     text = json.dumps(out, indent=2, ensure_ascii=False) + "\n"
     if len(text.encode()) > MANIFEST_MAX:
         sys.exit(f"manifest would be {len(text.encode())} bytes; espOS reads at most {MANIFEST_MAX}")

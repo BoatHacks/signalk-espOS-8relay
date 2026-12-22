@@ -50,6 +50,13 @@ class AddBuild(unittest.TestCase):
         self.assertEqual(versions(man, "stable"), ["v0.1.0"])
         self.assertEqual(versions(man, "beta"), ["v0.1.0", "v0.0.7"])
 
+    def test_testing_build_goes_to_testing_only(self):
+        man = add({}, "v0.1.0", False)
+        man = m.add_build(man, "v0.2.0-testing.1", URL.format("t"), 100, "ab" * 32, "", True, testing=True)
+        self.assertEqual(versions(man, "testing"), ["v0.2.0-testing.1"])
+        self.assertEqual(versions(man, "stable"), ["v0.1.0"])
+        self.assertEqual(versions(man, "beta"), ["v0.1.0"])
+
     def test_readding_a_version_replaces_it(self):
         man = add({}, "v0.1.0", False)
         man = m.add_build(man, "v0.1.0", URL.format("x"), 200, "cd" * 32, "", False)
