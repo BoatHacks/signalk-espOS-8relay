@@ -57,7 +57,16 @@ them. Plan [24](24-idf-6.1-espos-0.45.md) does the rest.
 
 ## Implementation Steps
 - [ ] Record the 0.4.0 RAM baseline
-- [ ] Pins, lock file, delete the vendored `espos_n2k` and the workaround
+- [x] Pins, lock file, delete the vendored `espos_n2k` and the workaround
 - [ ] Build and host tests
 - [ ] USER_MANUAL (setup access point, API key), SPEC, CHANGELOG
 - [ ] Hardware run, including OTA from 0.4.0
+
+## Results, 2026-12-22
+
+- Firmware builds with ESP-IDF 6.0.3: app 0x1b1000 bytes, 74% of the slot free.
+- One new setting was needed: `CONFIG_WS_BUFFER_SIZE=2048`.
+- `partitions.csv` unchanged.
+- Defaults reviewed: `wifi.stall_s` 0, `wifi.portal_online` off, power-cycle
+  recovery on; the rest as espOS ships them.
+- Host tests not run (they need Linux). Nothing tested on a board.
