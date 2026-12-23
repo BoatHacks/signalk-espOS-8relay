@@ -5,6 +5,15 @@
     {
       "target": "esp32s3",
       "channel": "testing",
+      "version": "v0.5.0-testing.2",
+      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.2/signalk-espOS-8relay-v0.5.0-testing.2-ota.bin",
+      "size": 1839104,
+      "sha256": "194cc41f629a69c4b30d85f8f6f20b2e78e3dee32f72ff3a15d114ad952c355c",
+      "notes": ""
+    },
+    {
+      "target": "esp32s3",
+      "channel": "testing",
       "version": "v0.5.0-testing.1",
       "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.1/signalk-espOS-8relay-v0.5.0-testing.1-ota.bin",
       "size": 1773568,
