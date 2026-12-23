@@ -5,6 +5,15 @@
     {
       "target": "esp32s3",
       "channel": "testing",
+      "version": "v0.5.0-testing.3",
+      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.3/signalk-espOS-8relay-v0.5.0-testing.3-ota.bin",
+      "size": 1839104,
+      "sha256": "ccba6a37691015a115794c5c9b070cfd0d140db2b2d14a26d2ac8a2da94fc4e2",
+      "notes": "Test build: CAN frames are retransmitted instead of being sent once."
+    },
+    {
+      "target": "esp32s3",
+      "channel": "testing",
       "version": "v0.5.0-testing.2",
       "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.2/signalk-espOS-8relay-v0.5.0-testing.2-ota.bin",
       "size": 1839104,
