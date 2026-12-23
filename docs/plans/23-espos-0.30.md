@@ -78,6 +78,9 @@ them. Plan [24](24-idf-6.1-espos-0.45.md) does the rest.
 - Host tests passed in CI.
 - Free internal RAM: 0.4.0 70379 bytes (lowest 39828 after 6.5 days);
   testing build 63819 after 6 minutes (lowest 22744, alarm below 12 KB).
-- Still open: Ethernet only and both, SignalK PUT on both trees, N2K
-  fast-packet receive, web pages in a browser, relay state across OTA (all
-  relays were off), RAM over a day or more.
+- 2026-12-23: SignalK PUT on `electrical.switches.bank.0.8.state` switched
+  relay 8 on and off (both requests COMPLETED, board reports source `signalk`).
+- RAM after 8.6 hours: 63807 bytes free, lowest still 22744. Health normal.
+- Still open: Ethernet only and both, SignalK PUT on the second tree
+  (publishing it is off on this board), N2K fast-packet receive, web pages in a
+  browser, relay state across OTA (all relays were off), RAM over a day or more.
