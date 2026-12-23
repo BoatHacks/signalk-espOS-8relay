@@ -10,6 +10,16 @@ it as the update's notes, and *Cut release* refuses a version without one.
 
 ## [Unreleased]
 
+## [0.5.0-testing.3] - 2026-12-23
+
+Test build: CAN frames are retransmitted instead of being sent once.
+
+### Fixed
+
+- NMEA 2000 frames that lose arbitration or hit a bus error are sent again,
+  so multi-frame replies should arrive complete. Uses `espos_n2k` from
+  signalk-espOS/espOS pull request 445, not yet released.
+
 ### Added
 
 - A *testing* update channel. Tags containing `-testing` are offered only to

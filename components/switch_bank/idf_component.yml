@@ -4,8 +4,13 @@ dependencies:
     version: "0.45.1"
     rules:
       - if: "target != linux"
+  # Test build only: 0.45.1 sends every CAN frame once. This is the fix from
+  # signalk-espOS/espOS pull request 445; go back to the registry version once
+  # it is released.
   signalk-espos/espos_n2k:
-    version: "0.45.1"
+    git: https://github.com/signalk-espOS/espOS.git
+    path: components/espos_n2k
+    version: 85a43b79c0352142575d9696538490056dcefe17
     rules:
       - if: "target != linux"
   # NMEA 2000 protocol layer (MIT). No releases are tagged, so pin a commit.
