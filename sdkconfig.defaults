@@ -50,12 +50,17 @@ CONFIG_ESPOS_SK_MAX_META=48
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
 CONFIG_ESP_TASK_WDT_PANIC=y
 
-# Sockets for everything at once: espOS's web server (up to 6, plus the
-# browser's keep-alive connections), the SignalK stream and its metadata
-# requests, mDNS, SNTP and OTA. IDF's default of 10 ran out when a browser
-# was on the setup page as SignalK connected ("Failed to create socket"),
-# and espOS's SignalK task then overflowed its stack on the error path.
-CONFIG_LWIP_MAX_SOCKETS=16
+# Sockets for everything at once: espOS's web server and event streams,
+# the SignalK stream and its HTTP calls, the candump server and its
+# clients, the setup portal's DNS responder, BLE control and OTA. 20 is
+# the floor espOS 0.45.1 checks for at configure time. IDF's default of
+# 10 ran out when a browser was on the setup page as SignalK connected.
+CONFIG_LWIP_MAX_SOCKETS=20
+
+# cJSON uses stack for every level of nesting, and its default of 1000
+# lets a deeply nested request body overflow the HTTP server's stack.
+# 32 is what espOS sets.
+CONFIG_CJSON_NESTING_LIMIT=32
 
 # Debug console (issue #16): this board only exposes the native USB port, so
 # the REPL runs over USB serial/JTAG rather than IDF's UART default -- this

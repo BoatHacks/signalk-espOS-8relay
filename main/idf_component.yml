@@ -1,7 +1,7 @@
 dependencies:
-  idf: ">=6.0.0,<6.1.0"
+  idf: ">=6.1.0,<6.2.0"
   # espOS components are released in lockstep; keep every one on the same
   # exact version.
-  signalk-espos/espos_core: "0.30.0"
-  signalk-espos/espos_sk: "0.30.0"
-  signalk-espos/espos_ota: "0.30.0"
+  signalk-espos/espos_core: "0.45.1"
+  signalk-espos/espos_sk: "0.45.1"
+  signalk-espos/espos_ota: "0.45.1"
