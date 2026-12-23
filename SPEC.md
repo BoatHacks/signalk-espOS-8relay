@@ -364,8 +364,11 @@ User-tunable (via config store, §6.3):
   fallback (espOS's fixed rule). Two switches select the other modes:
   espOS's own "Station enabled" WiFi setting (off = Ethernet only), and
   this firmware's `ethEnabled` (off = WiFi only). WiFi's setup access
-  point stays available either way. `ethEnabled` depends on this firmware
-  providing its own W5500 driver, since espOS doesn't support the W5500.
+  point is not raised while Ethernet is connected (espOS's
+  `wifi.portal_online`, default off). `ethEnabled` depends on this firmware
+  providing its own W5500 driver. espOS's stalled-WiFi restart
+  (`wifi.stall_s`) is set to 0 on first boot, because a restart can switch
+  relays off.
 - Per-relay: name, mode (latching/momentary), pulse duration, fail-safe
   policy, optional DI override source, `wiredNC` (load wired to the NC
   terminal instead of NO; §4, §12), optional interlocked-with relay

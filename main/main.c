@@ -535,6 +535,25 @@ static void default_ota_manifest(void)
     nvs_close(h);
 }
 
+// espOS restarts the board once after wifi.stall_s without a WiFi connection
+// (1800 s by default). Out of range with no Ethernet, that would drop relays
+// set to "off after restart", so this board ships with it off. Written once,
+// so a value the owner sets later stays.
+static void default_wifi_stall(void)
+{
+    nvs_handle_t h;
+    if (nvs_open("app", NVS_READWRITE, &h) != ESP_OK) {
+        return;
+    }
+    uint8_t done = 0;
+    if ((nvs_get_u8(h, "stall_set", &done) != ESP_OK || !done) &&
+        espos_config_set_i32("wifi", "stall_s", 0) == ESP_OK) {
+        nvs_set_u8(h, "stall_set", 1);
+        nvs_commit(h);
+    }
+    nvs_close(h);
+}
+
 #if CONFIG_APP_DEBUG_CONSOLE
 static int cmd_wifi_sta(int argc, char **argv)
 {
@@ -793,6 +812,7 @@ void app_main(void)
 #endif
 
     default_ota_manifest();
+    default_wifi_stall();
 
     // Covers bank_id/input_bank_id here at boot (restart_required, so this
     // is the only time they can have changed) and interlock settings for
