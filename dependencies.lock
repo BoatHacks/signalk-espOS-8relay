@@ -68,21 +68,23 @@ dependencies:
       type: service
     version: 1.23.4
   signalk-espos/espos_config:
-    component_hash: 6706f20a10eaf2652cc44607e16e421a2f73d3b9dacdc6bfd89a25918839383e
+    component_hash: 8e0c3f453ca2cb3efc16abd35dbfe3bc7f732bcbdcfeb40a20385ffd018b71b5
     dependencies:
-    - name: idf
-      version: '>=6.1.0,<6.2.0'
     - name: espressif/cjson
+      registry_url: https://components.espressif.com
+      require: private
       version: ==1.7.19~2
-    - git: https://github.com/signalk-espOS/espOS.git
-      name: signalk-espos/espos_health
-      path: components/espos_health
-      version: 85a43b79c0352142575d9696538490056dcefe17
+    - name: idf
+      require: private
+      version: '>=6.1.0,<6.2.0'
+    - name: signalk-espos/espos_health
+      registry_url: https://components.espressif.com
+      require: private
+      version: ^0.45.1
     source:
-      git: https://github.com/signalk-espOS/espOS.git
-      path: components/espos_config
-      type: git
-    version: 85a43b79c0352142575d9696538490056dcefe17
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.45.1
   signalk-espos/espos_core:
     component_hash: 345ea72c8fefbaaf98f8c099a7c97f70ba0c98d6fa4a270f990f5b28247cfb97
     dependencies:
@@ -138,15 +140,15 @@ dependencies:
       type: service
     version: 0.45.1
   signalk-espos/espos_health:
-    component_hash: 8aaae225aca849a484e456d7f4375cbc54321dbe001dc49b7dc449d3dbcb513b
+    component_hash: f69a6b1cd6e1c310debd4297a2ed86c18981f93e77cf91aa51a43e1554e792fe
     dependencies:
     - name: idf
+      require: private
       version: '>=6.1.0,<6.2.0'
     source:
-      git: https://github.com/signalk-espOS/espOS.git
-      path: components/espos_health
-      type: git
-    version: 85a43b79c0352142575d9696538490056dcefe17
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 0.45.1
   signalk-espos/espos_httpd:
     component_hash: f7adab6a06018b5ed196310cc16f334cba4b4ab7c8d1334faff428f2c61a2746
     dependencies:
@@ -194,23 +196,11 @@ dependencies:
       type: service
     version: 0.45.1
   signalk-espos/espos_n2k:
-    component_hash: f452d86a75209572ca7f265662ffcf871a430cfc4d84be900461a3d2fd7014d3
-    dependencies:
-    - name: idf
-      version: '>=6.1.0,<6.2.0'
-    - git: https://github.com/signalk-espOS/espOS.git
-      name: signalk-espos/espos_config
-      path: components/espos_config
-      version: 85a43b79c0352142575d9696538490056dcefe17
-    - name: espressif/mdns
-      rules:
-      - if: target != linux
-      version: ==1.15.1
+    dependencies: []
     source:
-      git: https://github.com/signalk-espOS/espOS.git
-      path: components/espos_n2k
-      type: git
-    version: 85a43b79c0352142575d9696538490056dcefe17
+      path: components/signalk-espos__espos_n2k
+      type: local
+    version: 0.45.1
   signalk-espos/espos_net:
     component_hash: 34dc96d5d183c37966d1e8b9989990a66264a368b1b56eabef1fa26cc3b40d4f
     dependencies:
@@ -380,7 +370,7 @@ dependencies:
       type: service
     version: 0.45.1
   ttlappalainen/nmea2000:
-    component_hash: 6f212d014b95d29a222cfaac7cfd16b2de73cd5020025704f7400956fde17179
+    component_hash: 24102e8d790203e5c50164580d991826b055298fc9d27ceff369635dc4678401
     dependencies: []
     source:
       git: https://github.com/ttlappalainen/NMEA2000.git
@@ -390,6 +380,7 @@ dependencies:
 direct_dependencies:
 - espressif/cjson
 - espressif/led_strip
+- espressif/mdns
 - espressif/w5500
 - idf
 - signalk-espos/espos_config
@@ -402,6 +393,6 @@ direct_dependencies:
 - signalk-espos/espos_sk
 - signalk-espos/espos_time
 - ttlappalainen/nmea2000
-manifest_hash: 336619c8c1c2f7f4e6990321d128f83fd287c3736b162fe3067e698a48e90090
+manifest_hash: ae40a0302835170769adecbab72b34a54e7397a179969477eef908317080f3ba
 target: esp32s3
 version: 3.0.0

@@ -1,0 +1,49 @@
+## LOCAL PATCH, test build only: espOS 0.45.1's espos_n2k with src/twai_node.cpp
+## from signalk-espOS/espOS pull request 445 (frames are retransmitted instead
+## of sent once). Remove this directory once an espOS release has the fix.
+dependencies:
+  espressif/mdns:
+    rules:
+    - if: target != linux
+    version: ==1.15.1
+  idf: '>=6.1.0,<6.2.0'
+  signalk-espos/espos_config:
+    version: ^0.45.1
+description: 'NMEA 2000 over TWAI: a candump TCP server, and an optional N2K node
+  (address claim, instances, product info)'
+documentation: https://github.com/signalk-espOS/espOS/blob/main/docs/n2k.md
+files:
+  exclude:
+  - build/**/*
+  - build-*/**/*
+  - sdkconfig*
+  - managed_components/**/*
+  - dependencies.lock
+  - examples/*/build/**/*
+  - examples/*/build-*/**/*
+  - examples/*/managed_components/**/*
+  - examples/*/dependencies.lock
+  - examples/*/sdkconfig
+  - examples/*/sdkconfig.old
+  - examples/*/*.pem
+  include:
+  - idf_component.yml
+issues: https://github.com/signalk-espOS/espOS/issues
+license: Apache-2.0
+maintainers:
+- Dirk Wahrheit <dirkwahrheit@gmail.com>
+repository: git://github.com/signalk-espOS/espOS.git
+repository_info:
+  commit_sha: 3f470d7c49c5dad8d4c2e06daaafdc39eb89d35d
+  path: components/espos_n2k
+tags:
+- signalk
+- marine
+- esp-idf
+- espos
+- nmea2000
+- twai
+- can
+- candump
+url: https://github.com/signalk-espOS/espOS/tree/main/components/espos_n2k
+version: 0.45.1
