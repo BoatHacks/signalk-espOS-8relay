@@ -20,6 +20,10 @@ it as the update's notes, and *Cut release* refuses a version without one.
 - The relay page's date and time field now follows the clock until you type
   in it. It was filled once when the page loaded, so pressing *Set* later
   put the board's clock back by the time the page had been open.
+- Changing *Wired to NC* while the board is running now reports the relay's
+  new state at once: to SignalK (which stayed wrong with the republish
+  interval at 0), the relay page and the counters, which start counting
+  runtime from the new state without counting a cycle.
 
 ## [0.4.0] - 2026-10-01
 

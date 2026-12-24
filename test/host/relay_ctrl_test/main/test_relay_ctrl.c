@@ -1042,3 +1042,19 @@ TEST_CASE("SignalK loss keeps a held relay's pending interlock switch-on", "[rel
     relay_ctrl_tick();
     TEST_ASSERT_EQUAL_HEX8(0x01, relay_ctrl_get_mask());
 }
+
+TEST_CASE("changing wiredNC live reports the flipped state without switching", "[relay]")
+{
+    fresh();
+    start();
+    cfg.relays[2].wired_nc = true;
+    relay_ctrl_update_config(&cfg);
+    TEST_ASSERT_EQUAL(1, n_events);
+    TEST_ASSERT_EQUAL(3, events[0].channel);
+    TEST_ASSERT_TRUE(events[0].on);
+    TEST_ASSERT_EQUAL(RELAY_SRC_CONFIG, events[0].src);
+    TEST_ASSERT_EQUAL(0, chip.n_writes);
+
+    relay_ctrl_update_config(&cfg);  // unchanged: nothing to say
+    TEST_ASSERT_EQUAL(1, n_events);
+}

@@ -140,6 +140,7 @@ static const char *source_name(relay_source_t src)
     case RELAY_SRC_MAX_ON: return "maxOn";
     case RELAY_SRC_INTERLOCK: return "interlock";
     case RELAY_SRC_SCHEDULE: return "schedule";
+    case RELAY_SRC_CONFIG: return "settings";
     }
     return "unknown";
 }
@@ -223,7 +224,11 @@ static void counters_shutdown_flush(void)
 static void on_relay_change(uint8_t channel, bool on, relay_source_t src, uint8_t mask, void *arg)
 {
     ESP_LOGI(TAG, "relay %u %s by %s", channel, on ? "on" : "off", source_name(src));
-    counters_on_change(COUNTERS_RELAY, channel, on, now_ms());
+    if (src == RELAY_SRC_CONFIG) {
+        counters_resync(COUNTERS_RELAY, channel, on, now_ms());
+    } else {
+        counters_on_change(COUNTERS_RELAY, channel, on, now_ms());
+    }
     web_ui_relay_changed(channel, source_name(src));
     sk_bridge_relay_changed(channel);
     n2k_bridge_state_changed();

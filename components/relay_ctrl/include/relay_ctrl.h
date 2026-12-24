@@ -26,6 +26,7 @@ typedef enum {
     RELAY_SRC_MAX_ON,      // a relay's maximum on-time ran out
     RELAY_SRC_INTERLOCK,   // an interlocked pair was found both on and forced off (issue #8)
     RELAY_SRC_SCHEDULE,    // a schedule's on/off transition (issue #9, plan 16)
+    RELAY_SRC_CONFIG,      // `wiredNC` changed: same coil, the reported state flips
 } relay_source_t;
 
 // Persists the on/off state of `hold` relays (bit n-1 = relay n).
