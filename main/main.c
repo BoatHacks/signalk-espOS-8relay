@@ -120,6 +120,13 @@ static esp_err_t schedule_set_relay(uint8_t relay, bool on)
     return relay_ctrl_set(relay, on, RELAY_SRC_SCHEDULE);
 }
 
+// SignalK stayed away past the grace period. Runs on io_task (from
+// sk_bridge_tick()), which also polls the inputs and ticks the schedules.
+static void sk_lost(void)
+{
+    relay_ctrl_sk_lost(input_sense_held_relays() | schedule_eval_held_relays());
+}
+
 // Short, stable names: the relay page shows them and the log prints them.
 static const char *source_name(relay_source_t src)
 {
@@ -806,7 +813,7 @@ void app_main(void)
         .relay_mask = relay_ctrl_get_mask,
         .inputs_ready = input_sense_ready,
         .input_mask = input_sense_get_mask,
-        .sk_lost = relay_ctrl_sk_lost,
+        .sk_lost = sk_lost,
         .now_ms = now_ms,
         .relay_counters = relay_counters_get,
         .input_counters = input_counters_get,

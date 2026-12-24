@@ -184,6 +184,19 @@ void input_sense_poll(void)
     }
 }
 
+uint8_t input_sense_held_relays(void)
+{
+    uint8_t held = 0;
+    for (int r = 0; r < BOARD_CHANNELS; r++) {
+        const uint8_t di = s.cfg.relays[r].override_di;
+        if (di >= 1 && di <= BOARD_CHANNELS && s.cfg.relays[r].link == INPUT_LINK_FOLLOW &&
+            (s.stable & (1u << (di - 1)))) {
+            held |= 1u << r;
+        }
+    }
+    return held;
+}
+
 bool input_sense_ready(void)
 {
     return atomic_load(&s.ready);

@@ -41,6 +41,11 @@ void input_sense_update_config(const device_config_t *cfg);
 // Call every few milliseconds, from one task only.
 void input_sense_poll(void);
 
+// Relays (bit n-1 = relay n) that a follow link is asking to be on right
+// now: their input reads on. Toggle links have no level, so never appear.
+// Call from the polling task.
+uint8_t input_sense_held_relays(void);
+
 // False until every input has had one stable reading after start-up, or
 // until the debounce time plus 1 s has passed, whichever is first: an input
 // still bouncing then reads off until it settles, and that first settled
