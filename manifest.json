@@ -59,6 +59,15 @@
     {
       "target": "esp32s3",
       "channel": "beta",
+      "version": "v0.4.1",
+      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.4.1/signalk-espOS-8relay-v0.4.1-ota.bin",
+      "size": 1708032,
+      "sha256": "1e52e7a03dd134798f3e4dd188812b990acd4d2b99d71b4aeeb0e9f5a85fc584",
+      "notes": "Review fixes: held relays stay on when SignalK is lost, acknowledging an input alarm silences the buzzer, and more."
+    },
+    {
+      "target": "esp32s3",
+      "channel": "beta",
       "version": "v0.4.0",
       "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.4.0/signalk-espOS-8relay-v0.4.0-ota.bin",
       "size": 1708032,
@@ -73,15 +82,6 @@
       "size": 1708032,
       "sha256": "088198176069296cacd5cf49070a3a5d4c199d91269627647ba7b2e61009daf0",
       "notes": "Time-based schedules with the board's own real-time clock, and better buzzer diagnostics."
-    },
-    {
-      "target": "esp32s3",
-      "channel": "beta",
-      "version": "v0.2.0",
-      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.2.0/signalk-espOS-8relay-v0.2.0-ota.bin",
-      "size": 1642496,
-      "sha256": "879f3f18d8d14fd832e986f947c1f009b7d3ef6867ad56cdabf8ae6f1d4f715f",
-      "notes": "Input alarms, cycle counters, interlocked pairs and NC wiring, all confirmed on real hardware."
     }
   ]
 }
