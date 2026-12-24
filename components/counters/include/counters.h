@@ -55,6 +55,10 @@ typedef struct {
 // boot, before any counters_on_change() calls.
 esp_err_t counters_init(const counters_hw_t *hw);
 
+// `channel` now reads `on` without anything having switched (its `wiredNC`
+// setting changed): count runtime from the new state, and no cycle.
+void counters_resync(counters_kind_t kind, uint8_t channel, bool on, uint32_t now_ms);
+
 // Report channel `channel` (1-BOARD_CHANNELS)'s on/off state, from a relay
 // or input listener -- every source, direct or automatic. Counts an off->on
 // edge as one cycle; a repeated "on" (or "off") does nothing.

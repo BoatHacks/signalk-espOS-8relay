@@ -416,7 +416,8 @@ and *Off*; *Stop* ends a pulse early.
 
 Under each relay's name the page shows what switched it last and how long
 ago: SignalK, NMEA 2000, this page, an input, the end of a pulse, the
-SignalK-loss fail-safe, the maximum on-time, or start-up. The serial log
+SignalK-loss fail-safe, the maximum on-time, a settings change (*Wired to
+NC*), or start-up. The serial log
 prints the same for every change, e.g. `relay 3 on by nmea2000`.
 
 The page switches relays the same way SignalK and NMEA 2000 do: a
@@ -465,7 +466,8 @@ server: PGN 126983 (*Alert*) every second while the input reads on, and
 126985 (*Alert Text*) with the same message as the SignalK notification
 every 10 seconds. `warn`, `alarm` and `emergency` are sent as the alert
 types *Warning*, *Alarm* and *Emergency Alarm*. Acknowledging it on the
-chartplotter marks it acknowledged until the input turns off; temporary
+chartplotter marks it acknowledged until the input turns off, and silences
+the board's buzzer for that input; temporary
 silence isn't offered. When the input turns off, the alert goes back to
 *Normal* (sent three times, a second apart) and stops being sent. Like
 the SignalK notification, it's only raised once the input has settled
@@ -505,8 +507,10 @@ that moment.
 
 ### 7.5 If the network or power is lost
 
-- **SignalK unreachable for longer than the grace period:** relays set to
-  *switch off* switch off; the rest stay as they are. NMEA 2000 and input
+- **SignalK unreachable for longer than the grace period:** a relay that is
+  on because its *follow* input is on, or because a schedule says so right
+  now (a bilge pump on a float switch, an anchor light), stays on. Other
+  relays set to *switch off* do; the rest stay as they are. NMEA 2000 and input
   overrides keep working.
 - **Board restart (e.g. after an update):** relays set to *keep last state*
   stay as they were, without switching; the rest switch off.
@@ -543,8 +547,10 @@ An input with *Alarm buzzer* turned on (section 6.4) sounds the buzzer
 while its alarm is active, whether or not *Buzzer on alarm* is on: "IN"
 and the input's number in Morse, every few seconds, so `.. -.  ...--`
 ("IN 3") is input 3's float switch. Several inputs at once are all named,
-lowest first ("IN 3 5"). It stops when the input reads off again; to
-silence it before then, turn *Alarm buzzer* off (applies at once). An
+lowest first ("IN 3 5"). It stops when the input reads off again, or
+when you silence or acknowledge that input's alarm on SignalK or
+acknowledge it on the chartplotter. It sounds again the next time the input
+turns on, or if you change the input's alarm level. An
 input alarm takes the buzzer over from a health alarm, which still shows
 on the LED; the health alarm's pattern comes back once no input alarm is
 left.

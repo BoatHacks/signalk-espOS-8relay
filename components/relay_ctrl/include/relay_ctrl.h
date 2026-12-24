@@ -26,6 +26,7 @@ typedef enum {
     RELAY_SRC_MAX_ON,      // a relay's maximum on-time ran out
     RELAY_SRC_INTERLOCK,   // an interlocked pair was found both on and forced off (issue #8)
     RELAY_SRC_SCHEDULE,    // a schedule's on/off transition (issue #9, plan 16)
+    RELAY_SRC_CONFIG,      // `wiredNC` changed: same coil, the reported state flips
 } relay_source_t;
 
 // Persists the on/off state of `hold` relays (bit n-1 = relay n).
@@ -89,8 +90,15 @@ bool relay_ctrl_is_momentary(uint8_t channel);
 esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg);
 
 // SignalK has been unreachable for the grace period: switch off every relay
-// whose effective policy is default-safe.
-void relay_ctrl_sk_lost(void);
+// whose effective policy is default-safe, except those in `held` (bit n-1 =
+// relay n: a follow input or a schedule is asking it to be on), which stay as
+// they are. Momentary and `wiredNC` relays ignore `held`.
+void relay_ctrl_sk_lost(uint8_t held);
+
+// Only ends the momentary pulses and maximum on-times that are due: nothing
+// is switched on or saved. For the wait before a button restart, when the
+// full tick must not run.
+void relay_ctrl_expire(void);
 
 // Call every ~10 ms: ends momentary pulses and saves `hold` state when due.
 void relay_ctrl_tick(void);

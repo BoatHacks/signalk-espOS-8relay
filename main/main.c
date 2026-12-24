@@ -120,6 +120,13 @@ static esp_err_t schedule_set_relay(uint8_t relay, bool on)
     return relay_ctrl_set(relay, on, RELAY_SRC_SCHEDULE);
 }
 
+// SignalK stayed away past the grace period. Runs on io_task (from
+// sk_bridge_tick()), which also polls the inputs and ticks the schedules.
+static void sk_lost(void)
+{
+    relay_ctrl_sk_lost(input_sense_held_relays() | schedule_eval_held_relays());
+}
+
 // Short, stable names: the relay page shows them and the log prints them.
 static const char *source_name(relay_source_t src)
 {
@@ -133,6 +140,7 @@ static const char *source_name(relay_source_t src)
     case RELAY_SRC_MAX_ON: return "maxOn";
     case RELAY_SRC_INTERLOCK: return "interlock";
     case RELAY_SRC_SCHEDULE: return "schedule";
+    case RELAY_SRC_CONFIG: return "settings";
     }
     return "unknown";
 }
@@ -216,7 +224,11 @@ static void counters_shutdown_flush(void)
 static void on_relay_change(uint8_t channel, bool on, relay_source_t src, uint8_t mask, void *arg)
 {
     ESP_LOGI(TAG, "relay %u %s by %s", channel, on ? "on" : "off", source_name(src));
-    counters_on_change(COUNTERS_RELAY, channel, on, now_ms());
+    if (src == RELAY_SRC_CONFIG) {
+        counters_resync(COUNTERS_RELAY, channel, on, now_ms());
+    } else {
+        counters_on_change(COUNTERS_RELAY, channel, on, now_ms());
+    }
     web_ui_relay_changed(channel, source_name(src));
     sk_bridge_relay_changed(channel);
     n2k_bridge_state_changed();
@@ -307,9 +319,10 @@ static void restart_cb(void *arg)
 
 // Plays `event`'s chirp, then restarts once it has finished (see
 // RESTART_CHIRP_MARGIN_MS). Returns straight away; from here on io_task only
-// keeps the health watch fed and does no I/O, exactly as if it were blocked
-// until the restart (no relay switching, no hold-state or counter saves that
-// could undo a factory reset, no further button actions).
+// keeps the health watch fed and ends the pulses and on-time limits that fall
+// due. Otherwise it does no I/O, as if it were blocked until the restart (no
+// relay switching on, no hold-state or counter saves that could undo a
+// factory reset, no further button actions).
 static void restart_after_chirp(indicator_event_t event)
 {
     s_restart_pending = true;
@@ -414,6 +427,7 @@ static void io_task(void *arg)
         espos_health_kick();
         s_io_alive_us = esp_timer_get_time();
         if (s_restart_pending) {
+            relay_ctrl_expire();
             vTaskDelay(pdMS_TO_TICKS(TICK_MS));
             continue;
         }
@@ -806,10 +820,11 @@ void app_main(void)
         .relay_mask = relay_ctrl_get_mask,
         .inputs_ready = input_sense_ready,
         .input_mask = input_sense_get_mask,
-        .sk_lost = relay_ctrl_sk_lost,
+        .sk_lost = sk_lost,
         .now_ms = now_ms,
         .relay_counters = relay_counters_get,
         .input_counters = input_counters_get,
+        .alarm_acked = indicator_ack_input,
     };
     ESP_ERROR_CHECK(espos_event_subscribe(ESPOS_EVENT_SK_STREAM_CONNECTED, on_sk_stream, NULL));
     ESP_ERROR_CHECK(espos_event_subscribe(ESPOS_EVENT_SK_STREAM_DISCONNECTED, on_sk_stream, NULL));
@@ -826,6 +841,7 @@ void app_main(void)
         .relay_mask = relay_ctrl_get_mask,
         .inputs_ready = input_sense_ready,
         .input_mask = input_sense_get_mask,
+        .alarm_acked = indicator_ack_input,
     };
     // NMEA 2000 failing must not stop SignalK control.
     if (n2k_bridge_start(&n2k_io, &cfg) != ESP_OK) {

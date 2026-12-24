@@ -188,6 +188,14 @@ flushed to flash on a clean restart, not just every 10 min). Then
 `curl -s -X POST -H "$H" $B/api/v1/relays/1/counters/reset` → both back
 to 0. Repeat channel/`cycles`/`runTime` check for one input.
 
+**B14 [human] SignalK loss keeps input- and schedule-held relays.** Set
+relays 3, 4 and 5 to *switch off* on SignalK loss. Link relay 3 to an input
+(*follow*) and hold that input on; give relay 4 a schedule whose on-window
+is running now; switch relay 5 on from the relay page. Block the board's
+access to the SignalK server for longer than the grace period. Pass if
+relays 3 and 4 stay on without clicking and relay 5 switches off. Then
+release the input: relay 3 switches off.
+
 **B10 [human] Interlocked pair (#8).** Two lamps on relays 1 and 2.
 `setcfg '"r1_interlock":2,"r2_interlock":1'`. Pass if: `relay 1 true`
 while relay 2 is on switches lamp 2 off immediately and lamp 1 on only
@@ -287,6 +295,12 @@ on DI1. `setcfg '"input1_alarm":"alarm","input1_alm_buzz":true'` (leave
 Flip on again, then `setcfg '"input1_alm_buzz":false'`: pass if it stops
 at once while the switch is still on. Then `setcfg
 '"input1_alarm":"off"'`.
+
+**C8 [human] Acknowledge silences the buzzer.** Set up as C7, with the
+SignalK server connected. Switch on; when the buzzer sounds, silence the
+notification in the server's notification list: pass if the buzzer stops.
+Switch off and on: pass if it sounds again. If a chartplotter is on the
+bus, acknowledge the alert there: pass if the buzzer stops.
 
 ## D. SignalK
 

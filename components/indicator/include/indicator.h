@@ -42,6 +42,11 @@ void indicator_play_relay_pulse_tone(uint8_t channel, bool start);
 // is enabled for health alarms. Callable from any task.
 void indicator_set_inputs(uint8_t mask);
 
+// Input `channel`'s alarm was acknowledged (chartplotter or SignalK): stop
+// buzzing for it until the input next turns on, or its alarm level changes.
+// Ignored while the input reads off. Callable from any task.
+void indicator_ack_input(uint8_t channel);
+
 // The BOOT button (plan 14) drives this while held: NONE shows espOS
 // health/SignalK status as usual, anything else takes over the LED (not the
 // buzzer) until set back to NONE. Callable from any task.

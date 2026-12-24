@@ -133,6 +133,11 @@ control regardless of SignalK connectivity).
 - On SignalK disconnect exceeding the grace period `skLossGraceS`
   (default 30 s, §9): relays with
   `default-safe` policy transition to `off`; `hold` relays are unaffected.
+  A `default-safe` relay that is on while a follow input reads on, or
+  inside a schedule's "on" window, stays on too: neither would ask again
+  until its next change. This never switches a relay on (one switched off
+  by a command stays off), and does not apply to momentary relays or to the
+  coil of a `wiredNC` relay.
   Reconnection does not itself change relay state (the server must
   re-PUT/re-sync if it wants a particular state).
 - Every transition above acts on the relay's coil directly. For a
