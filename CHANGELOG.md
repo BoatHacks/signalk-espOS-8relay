@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Each version starts with a one-line summary (at most 127 bytes): boards show
 it as the update's notes, and *Cut release* refuses a version without one.
 
+## [Unreleased]
+
+### Fixed
+
+- A momentary pulse or maximum on-time now ends on time while a BOOT-button
+  restart waits for its chirp.
+- Toggling an interlocked relay again during the dead time now cancels the
+  pending "on".
+- After a relay write the expander didn't confirm, the reported state now
+  follows what the chip can be read to hold.
+
 ## [0.4.0] - 2026-10-01
 
 Input alarms on NMEA 2000 and the buzzer, setting the clock by hand, espOS 0.12.1 and review fixes.

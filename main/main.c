@@ -307,9 +307,10 @@ static void restart_cb(void *arg)
 
 // Plays `event`'s chirp, then restarts once it has finished (see
 // RESTART_CHIRP_MARGIN_MS). Returns straight away; from here on io_task only
-// keeps the health watch fed and does no I/O, exactly as if it were blocked
-// until the restart (no relay switching, no hold-state or counter saves that
-// could undo a factory reset, no further button actions).
+// keeps the health watch fed and ends the pulses and on-time limits that fall
+// due. Otherwise it does no I/O, as if it were blocked until the restart (no
+// relay switching on, no hold-state or counter saves that could undo a
+// factory reset, no further button actions).
 static void restart_after_chirp(indicator_event_t event)
 {
     s_restart_pending = true;
@@ -414,6 +415,7 @@ static void io_task(void *arg)
         espos_health_kick();
         s_io_alive_us = esp_timer_get_time();
         if (s_restart_pending) {
+            relay_ctrl_expire();
             vTaskDelay(pdMS_TO_TICKS(TICK_MS));
             continue;
         }

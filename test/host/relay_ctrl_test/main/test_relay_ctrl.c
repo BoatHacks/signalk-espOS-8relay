@@ -11,6 +11,7 @@
 static struct {
     uint8_t regs[4];
     int fail_writes;  // this many writes fail from now on (-1 = all)
+    uint8_t stuck_low;  // output bits the chip holds low whatever is written
     struct {
         uint8_t reg, val;
     } writes[MAX_WRITES];
@@ -31,7 +32,7 @@ static esp_err_t chip_write(void *ctx, uint8_t reg, uint8_t val)
         }
         return ESP_ERR_TIMEOUT;
     }
-    chip.regs[reg] = val;
+    chip.regs[reg] = reg == TCA9554_REG_OUTPUT ? (uint8_t)(val & ~chip.stuck_low) : val;
     if (chip.n_writes < MAX_WRITES) {
         chip.writes[chip.n_writes].reg = reg;
         chip.writes[chip.n_writes].val = val;
@@ -992,4 +993,49 @@ TEST_CASE("interlock: input overrides get the same enforcement as any other sour
     TEST_ASSERT_EQUAL_HEX8(0x02, relay_ctrl_get_mask());  // relay 2 settles on
     assert_never_both(0x01, 0x02);
     TEST_ASSERT_EQUAL(RELAY_SRC_INPUT, events[n_events - 1].src);
+}
+
+TEST_CASE("an unconfirmed write reports what the chip holds", "[relay]")
+{
+    fresh();
+    start();
+    TEST_ESP_OK(relay_ctrl_set(1, true, RELAY_SRC_WEB));
+    chip.stuck_low = 0x01;
+    TEST_ASSERT_NOT_EQUAL(ESP_OK, relay_ctrl_set(2, true, RELAY_SRC_WEB));
+    TEST_ASSERT_EQUAL_HEX8(0x02, relay_ctrl_get_mask());
+}
+
+TEST_CASE("a second toggle during the dead time cancels the pending on", "[relay]")
+{
+    fresh();
+    cfg.relays[0].interlock = 2;
+    cfg.relays[1].interlock = 1;
+    cfg.interlock_dead_ms = 100;
+    start();
+    TEST_ESP_OK(relay_ctrl_set(2, true, RELAY_SRC_WEB));
+    TEST_ESP_OK(relay_ctrl_toggle(1, RELAY_SRC_INPUT));
+    TEST_ESP_OK(relay_ctrl_toggle(1, RELAY_SRC_INPUT));
+    clock_ms += 200;
+    relay_ctrl_tick();
+    TEST_ASSERT_EQUAL_HEX8(0x00, relay_ctrl_get_mask());
+}
+
+TEST_CASE("expire ends pulses and switches nothing on or saves", "[relay]")
+{
+    fresh();
+    cfg.relays[0].mode = RELAY_MODE_MOMENTARY;
+    cfg.relays[1].interlock = 3;
+    cfg.relays[2].interlock = 2;
+    cfg.relays[3].failsafe = FAILSAFE_HOLD;
+    cfg.interlock_dead_ms = 100;
+    start();
+    TEST_ESP_OK(relay_ctrl_set(1, true, RELAY_SRC_WEB));
+    TEST_ESP_OK(relay_ctrl_set(3, true, RELAY_SRC_WEB));
+    TEST_ESP_OK(relay_ctrl_set(2, true, RELAY_SRC_WEB));  // pending
+    TEST_ESP_OK(relay_ctrl_set(4, true, RELAY_SRC_WEB));
+    const int saves = store.saves;
+    clock_ms += 60000;
+    relay_ctrl_expire();
+    TEST_ASSERT_EQUAL_HEX8(0x08, relay_ctrl_get_mask());
+    TEST_ASSERT_EQUAL(saves, store.saves);
 }
