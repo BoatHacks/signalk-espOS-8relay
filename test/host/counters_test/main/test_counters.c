@@ -278,3 +278,20 @@ TEST_CASE("an out-of-range channel is ignored, not a crash", "[counters]")
     counters_get(COUNTERS_RELAY, 9, 0, &cycles, &runtime_s);
     TEST_ASSERT_EQUAL_UINT32(0, cycles);
 }
+
+TEST_CASE("resync changes the counted state without counting a cycle", "[counters]")
+{
+    uint32_t cycles, runtime_s;
+    counters_on_change(COUNTERS_RELAY, 1, false, clock_ms);
+    clock_ms += 5000;
+    counters_resync(COUNTERS_RELAY, 1, true, clock_ms);
+    clock_ms += 3000;
+    get(COUNTERS_RELAY, 1, &cycles, &runtime_s);
+    TEST_ASSERT_EQUAL_UINT32(0, cycles);
+    TEST_ASSERT_EQUAL_UINT32(3, runtime_s);
+    counters_resync(COUNTERS_RELAY, 1, false, clock_ms);
+    clock_ms += 3000;
+    get(COUNTERS_RELAY, 1, &cycles, &runtime_s);
+    TEST_ASSERT_EQUAL_UINT32(0, cycles);
+    TEST_ASSERT_EQUAL_UINT32(3, runtime_s);
+}

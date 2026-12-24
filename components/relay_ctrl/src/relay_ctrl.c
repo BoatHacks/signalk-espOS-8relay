@@ -319,6 +319,7 @@ void relay_ctrl_update_config(const device_config_t *cfg)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t old_hold = hold_mask();
+    const uint8_t old_wnc = wired_nc_mask();
     const uint32_t now = s.hw.now_ms();
     uint32_t old_limit[BOARD_CHANNELS];
     for (int i = 0; i < BOARD_CHANNELS; i++) {
@@ -368,7 +369,11 @@ void relay_ctrl_update_config(const device_config_t *cfg)
     const uint8_t after = s.mask;
     const uint8_t wnc = wired_nc_mask();
     xSemaphoreGive(s.lock);
-    notify(before ^ wnc, after ^ wnc, RELAY_SRC_INTERLOCK);
+    // What each relay reports can change because its coil did (an interlock
+    // conflict above) or only because `wiredNC` did.
+    const uint8_t changed = (before ^ old_wnc) ^ (after ^ wnc);
+    notify_bits(changed & conflict, after ^ wnc, RELAY_SRC_INTERLOCK);
+    notify_bits(changed & (uint8_t)~conflict, after ^ wnc, RELAY_SRC_CONFIG);
 }
 
 // relay_ctrl_set() and relay_ctrl_toggle(): `on_req` < 0 means "the opposite
@@ -498,7 +503,7 @@ esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg)
     return ESP_ERR_NO_MEM;
 }
 
-void relay_ctrl_sk_lost(void)
+void relay_ctrl_sk_lost(uint8_t held)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t before = s.mask;
@@ -507,7 +512,19 @@ void relay_ctrl_sk_lost(void)
     // §2, §4). A wiredNC relay then correctly *reports* on afterwards (its
     // NC-wired load is powered by a de-energized coil): that's translated
     // below for listeners, not re-inverted a second time here.
-    const uint8_t off = (uint8_t)~hold_mask();
+    // A relay that a follow input or a schedule is asking to be on is left
+    // alone too: neither would ask again until its next change, so switching
+    // it off would leave a bilge pump or anchor light off for good. This
+    // only keeps a relay as it is, never switches one on. Not for momentary
+    // relays (their pulse is cut short, as ever), and not for `wiredNC`
+    // ones: "on" is their de-energised coil, which this leaves anyway.
+    uint8_t keep = held & (uint8_t)~wired_nc_mask();
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        if (is_momentary(i)) {
+            keep &= ~(1u << i);
+        }
+    }
+    const uint8_t off = (uint8_t)~(hold_mask() | keep);
     if (commit_locked(s.mask & ~off) == ESP_OK) {
         s.pulsing &= ~off;
         track_max_on_locked(before, 0);
@@ -647,7 +664,8 @@ bool relay_ctrl_source_chirps(relay_source_t src)
     case RELAY_SRC_FAILSAFE:
     case RELAY_SRC_MAX_ON:
     case RELAY_SRC_INTERLOCK:
-    case RELAY_SRC_SCHEDULE: return false;
+    case RELAY_SRC_SCHEDULE:
+    case RELAY_SRC_CONFIG: return false;
     }
     return false;
 }

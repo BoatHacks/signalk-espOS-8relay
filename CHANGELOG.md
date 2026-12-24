@@ -12,6 +12,25 @@ it as the update's notes, and *Cut release* refuses a version without one.
 
 ### Fixed
 
+- Losing SignalK no longer switches off a relay that its *follow* input or
+  a schedule is holding on. Before, a bilge pump on a float switch or a
+  scheduled anchor light went off after the grace period and stayed off
+  until the input or schedule next changed. Such a relay is left as it is;
+  nothing is switched on. HARDWARE_TESTS.md B14.
+- The relay page's date and time field now follows the clock until you type
+  in it. It was filled once when the page loaded, so pressing *Set* later
+  put the board's clock back by the time the page had been open.
+- Changing *Wired to NC* while the board is running now reports the relay's
+  new state at once: to SignalK (which stayed wrong with the republish
+  interval at 0), the relay page and the counters, which start counting
+  runtime from the new state without counting a cycle.
+- Turning a pre-release into a full release on GitHub now puts it on the
+  update manifest's *stable* channel. Before, it stayed on *beta* only.
+  Applies to releases tagged after this change.
+- NMEA 2000: status changes less than 100 ms apart are sent together, so a
+  chattering input no longer floods the bus with PGN 127501.
+- NMEA 2000 positions outside ±90°/±180° are ignored, and a fix can no
+  longer be read half-updated by the schedules.
 - A momentary pulse or maximum on-time now ends on time while a BOOT-button
   restart waits for its chirp.
 - Toggling an interlocked relay again during the dead time now cancels the
