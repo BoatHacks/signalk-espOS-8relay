@@ -472,7 +472,7 @@ esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg)
     return ESP_ERR_NO_MEM;
 }
 
-void relay_ctrl_sk_lost(void)
+void relay_ctrl_sk_lost(uint8_t held)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t before = s.mask;
@@ -481,7 +481,19 @@ void relay_ctrl_sk_lost(void)
     // §2, §4). A wiredNC relay then correctly *reports* on afterwards (its
     // NC-wired load is powered by a de-energized coil): that's translated
     // below for listeners, not re-inverted a second time here.
-    const uint8_t off = (uint8_t)~hold_mask();
+    // A relay that a follow input or a schedule is asking to be on is left
+    // alone too: neither would ask again until its next change, so switching
+    // it off would leave a bilge pump or anchor light off for good. This
+    // only keeps a relay as it is, never switches one on. Not for momentary
+    // relays (their pulse is cut short, as ever), and not for `wiredNC`
+    // ones: "on" is their de-energised coil, which this leaves anyway.
+    uint8_t keep = held & (uint8_t)~wired_nc_mask();
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        if (is_momentary(i)) {
+            keep &= ~(1u << i);
+        }
+    }
+    const uint8_t off = (uint8_t)~(hold_mask() | keep);
     if (commit_locked(s.mask & ~off) == ESP_OK) {
         s.pulsing &= ~off;
         track_max_on_locked(before, 0);
