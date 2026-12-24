@@ -27,6 +27,10 @@ it as the update's notes, and *Cut release* refuses a version without one.
 - Turning a pre-release into a full release on GitHub now puts it on the
   update manifest's *stable* channel. Before, it stayed on *beta* only.
   Applies to releases tagged after this change.
+- NMEA 2000: status changes less than 100 ms apart are sent together, so a
+  chattering input no longer floods the bus with PGN 127501.
+- NMEA 2000 positions outside ±90°/±180° are ignored, and a fix can no
+  longer be read half-updated by the schedules.
 
 ## [0.4.0] - 2026-10-01
 
