@@ -299,6 +299,11 @@ can't be set by hand. A hand-set time beats the SignalK server's time
 until the next restart, so correct a bad hand-set time by setting it
 again.
 
+**Without an NTP server the clock slowly drifts.** The SignalK server's
+time only sets a clock that has no time yet. Once the real-time clock has
+one, the board starts from it and SignalK doesn't correct it, so check the
+*Clock* section now and then and set it by hand if it is off.
+
 | Setting | Default | Notes |
 |---|---|---|
 | Position source | SignalK | Where sunrise/sunset math gets the boat's position: `navigation.position` from the SignalK stream, or decoded from the board's own NMEA 2000 bus (PGN 129025/129029). *Restart.* |
@@ -646,7 +651,8 @@ status LED:
   portal, it stays off WiFi until someone does, or the button is used
   again.
 - **~15 seconds: the LED starts blinking red instead.** Release now for a
-  full factory reset: every setting goes back to its default, the board
+  full factory reset: every setting goes back to its default, cycle
+  counters and runtime hours go back to zero, the board
   forgets its SignalK server approval (it must be approved again,
   section 4 step 4), and it restarts. Relays come up in their normal
   boot state (section 7.5), not whatever they happened to be doing before
