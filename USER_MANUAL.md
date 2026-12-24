@@ -411,7 +411,8 @@ and *Off*; *Stop* ends a pulse early.
 
 Under each relay's name the page shows what switched it last and how long
 ago: SignalK, NMEA 2000, this page, an input, the end of a pulse, the
-SignalK-loss fail-safe, the maximum on-time, or start-up. The serial log
+SignalK-loss fail-safe, the maximum on-time, a settings change (*Wired to
+NC*), or start-up. The serial log
 prints the same for every change, e.g. `relay 3 on by nmea2000`.
 
 The page switches relays the same way SignalK and NMEA 2000 do: a
@@ -500,8 +501,10 @@ that moment.
 
 ### 7.5 If the network or power is lost
 
-- **SignalK unreachable for longer than the grace period:** relays set to
-  *switch off* switch off; the rest stay as they are. NMEA 2000 and input
+- **SignalK unreachable for longer than the grace period:** a relay that is
+  on because its *follow* input is on, or because a schedule says so right
+  now (a bilge pump on a float switch, an anchor light), stays on. Other
+  relays set to *switch off* do; the rest stay as they are. NMEA 2000 and input
   overrides keep working.
 - **Board restart (e.g. after an update):** relays set to *keep last state*
   stay as they were, without switching; the rest switch off.
