@@ -24,6 +24,9 @@ it as the update's notes, and *Cut release* refuses a version without one.
   new state at once: to SignalK (which stayed wrong with the republish
   interval at 0), the relay page and the counters, which start counting
   runtime from the new state without counting a cycle.
+- Turning a pre-release into a full release on GitHub now puts it on the
+  update manifest's *stable* channel. Before, it stayed on *beta* only.
+  Applies to releases tagged after this change.
 
 ## [0.4.0] - 2026-10-01
 
