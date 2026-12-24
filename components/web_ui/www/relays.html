@@ -370,6 +370,7 @@ const CLOCK_SOURCES = { rtc: "the board's RTC", sk: "SignalK", manual: "set by h
 let clock = null;       // the last status "clock" object
 let clockAt = 0;        // Date.now() when it arrived, to keep the display ticking
 let clockTimer = null;
+let clockEdited = false;  // someone typed a time: leave the field alone
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -396,14 +397,23 @@ function boardNowLocal() {
   return isoLocal(new Date(ms));
 }
 
+// Until someone types in it, the field follows the clock: a time filled in
+// once would be minutes old by the time Set is pressed.
+function fillClockInput(evenIfFocused) {
+  if (clockEdited || (!evenIfFocused && document.activeElement === clockInput)) return;
+  clockInput.value = boardZone() ? boardNowLocal()
+    : isoLocal(new Date(Date.now() - new Date().getTimezoneOffset() * 60000));
+}
+
 function tickClock() {
   clearTimeout(clockTimer);
   if (clock && clock.synced) {
     clockNow.textContent = boardNowLocal().replace("T", " ") + " (" + fmtOffset(clock.utcOffsetS) + ")";
-    clockTimer = setTimeout(tickClock, 1000 - (Date.now() % 1000));
   } else {
     clockNow.textContent = "Not set";
   }
+  fillClockInput();
+  clockTimer = setTimeout(tickClock, 1000 - (Date.now() % 1000));
 }
 
 function renderClock(c) {
@@ -424,9 +434,6 @@ function renderClock(c) {
     : boardZone()
       ? "A time typed above is read in the board's time zone (" + fmtOffset(c.utcOffsetS) + ")."
       : "A time typed above is read in this browser's time zone, since the board's clock isn't set yet.";
-  if (!clockInput.value && document.activeElement !== clockInput) {
-    clockInput.value = boardZone() ? boardNowLocal() : isoLocal(new Date(Date.now() - new Date().getTimezoneOffset() * 60000));
-  }
 }
 
 // Unix ms for what's typed into the input, or NaN.
@@ -449,7 +456,7 @@ async function setClock(ms) {
     });
     if (res.status === 409) throw new Error("NTP already keeps this clock");
     await handle(res);
-    clockInput.value = "";
+    clockEdited = false;
     showStatus("Clock set");
   } catch (e) {
     showStatus("Setting the clock failed: " + e.message, true);
@@ -458,7 +465,11 @@ async function setClock(ms) {
 }
 
 clockBrowser.onclick = () => setClock(Date.now());
-clockSet.onclick = () => setClock(enteredMs());
+clockInput.oninput = () => { clockEdited = clockInput.value !== ""; };
+clockSet.onclick = () => {
+  fillClockInput(true);
+  setClock(enteredMs());
+};
 
 document.getElementById("buzz").onclick = async () => {
   showStatus("Buzzer test…");
