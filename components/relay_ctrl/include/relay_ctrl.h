@@ -95,6 +95,11 @@ esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg);
 // they are. Momentary and `wiredNC` relays ignore `held`.
 void relay_ctrl_sk_lost(uint8_t held);
 
+// Only ends the momentary pulses and maximum on-times that are due: nothing
+// is switched on or saved. For the wait before a button restart, when the
+// full tick must not run.
+void relay_ctrl_expire(void);
+
 // Call every ~10 ms: ends momentary pulses and saves `hold` state when due.
 void relay_ctrl_tick(void);
 

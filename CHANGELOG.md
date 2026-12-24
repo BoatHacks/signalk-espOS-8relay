@@ -31,6 +31,12 @@ it as the update's notes, and *Cut release* refuses a version without one.
   chattering input no longer floods the bus with PGN 127501.
 - NMEA 2000 positions outside ±90°/±180° are ignored, and a fix can no
   longer be read half-updated by the schedules.
+- A momentary pulse or maximum on-time now ends on time while a BOOT-button
+  restart waits for its chirp.
+- Toggling an interlocked relay again during the dead time now cancels the
+  pending "on".
+- After a relay write the expander didn't confirm, the reported state now
+  follows what the chip can be read to hold.
 
 ## [0.4.0] - 2026-10-01
 
