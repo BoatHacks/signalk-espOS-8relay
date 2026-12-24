@@ -296,6 +296,12 @@ Flip on again, then `setcfg '"input1_alm_buzz":false'`: pass if it stops
 at once while the switch is still on. Then `setcfg
 '"input1_alarm":"off"'`.
 
+**C8 [human] Acknowledge silences the buzzer.** Set up as C7, with the
+SignalK server connected. Switch on; when the buzzer sounds, silence the
+notification in the server's notification list: pass if the buzzer stops.
+Switch off and on: pass if it sounds again. If a chartplotter is on the
+bus, acknowledge the alert there: pass if the buzzer stops.
+
 ## D. SignalK
 
 Needs a SignalK server with the board approved (read/write).

@@ -824,6 +824,7 @@ void app_main(void)
         .now_ms = now_ms,
         .relay_counters = relay_counters_get,
         .input_counters = input_counters_get,
+        .alarm_acked = indicator_ack_input,
     };
     ESP_ERROR_CHECK(espos_event_subscribe(ESPOS_EVENT_SK_STREAM_CONNECTED, on_sk_stream, NULL));
     ESP_ERROR_CHECK(espos_event_subscribe(ESPOS_EVENT_SK_STREAM_DISCONNECTED, on_sk_stream, NULL));
@@ -840,6 +841,7 @@ void app_main(void)
         .relay_mask = relay_ctrl_get_mask,
         .inputs_ready = input_sense_ready,
         .input_mask = input_sense_get_mask,
+        .alarm_acked = indicator_ack_input,
     };
     // NMEA 2000 failing must not stop SignalK control.
     if (n2k_bridge_start(&n2k_io, &cfg) != ESP_OK) {

@@ -181,7 +181,12 @@ void on_message(const tN2kMsg &msg) {
   }
   if (msg.PGN == N2K_ALERT_PGN_RESPONSE) {
     // Sent on the task's next alerts tick.
-    n2k_alerts_on_response(&s.alerts, msg.Data, msg.DataLen);
+    if (n2k_alerts_on_response(&s.alerts, msg.Data, msg.DataLen) && s.io.alarm_acked) {
+      const uint8_t acked = n2k_alerts_acked_mask(&s.alerts);
+      for (uint8_t ch = 1; ch <= BOARD_CHANNELS; ch++) {
+        if (acked & (1u << (ch - 1))) s.io.alarm_acked(ch);
+      }
+    }
     return;
   }
   if (msg.PGN != SWITCH_BANK_PGN_CONTROL) return;

@@ -10,6 +10,12 @@ it as the update's notes, and *Cut release* refuses a version without one.
 
 ## [Unreleased]
 
+### Added
+
+- Silencing or acknowledging an input alarm on SignalK, or acknowledging it
+  on the chartplotter, silences the buzzer for that input until it next
+  turns on.
+
 ### Fixed
 
 - Losing SignalK no longer switches off a relay that its *follow* input or
