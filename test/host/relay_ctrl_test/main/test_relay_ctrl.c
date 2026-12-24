@@ -360,7 +360,7 @@ TEST_CASE("SignalK loss turns off only default-safe relays", "[relay_ctrl]")
     TEST_ESP_OK(relay_ctrl_set(2, true, RELAY_SRC_SK));
     TEST_ESP_OK(relay_ctrl_set(3, true, RELAY_SRC_SK));
     n_events = 0;
-    relay_ctrl_sk_lost();
+    relay_ctrl_sk_lost(0);
     TEST_ASSERT_EQUAL_HEX8(0x01, relay_ctrl_get_mask());
     TEST_ASSERT_EQUAL(2, n_events);
     TEST_ASSERT_EQUAL(RELAY_SRC_FAILSAFE, events[0].src);
@@ -648,7 +648,7 @@ TEST_CASE("SignalK-loss fail-safe writes the coil off directly, unaffected by wi
         TEST_ESP_OK(relay_ctrl_set(1, wnc ? false : true, RELAY_SRC_SK));
         TEST_ASSERT_EQUAL_HEX8(0x01, chip.regs[TCA9554_REG_OUTPUT]);
         n_events = 0;
-        relay_ctrl_sk_lost();
+        relay_ctrl_sk_lost(0);
         // The coil write itself: always de-energised, never translated.
         TEST_ASSERT_EQUAL_HEX8(0x00, chip.regs[TCA9554_REG_OUTPUT]);
         // What gets reported: on for a NC relay (its load is now powered).
@@ -917,7 +917,7 @@ TEST_CASE("interlock: SignalK loss cancels a pending-on for a default-safe relay
     TEST_ESP_OK(relay_ctrl_set(4, true, RELAY_SRC_SK));
     TEST_ESP_OK(relay_ctrl_set(3, true, RELAY_SRC_SK));  // kills 4, pends 3 (hold)
 
-    relay_ctrl_sk_lost();
+    relay_ctrl_sk_lost(0);
 
     clock_ms += 100;
     relay_ctrl_tick();
@@ -992,4 +992,53 @@ TEST_CASE("interlock: input overrides get the same enforcement as any other sour
     TEST_ASSERT_EQUAL_HEX8(0x02, relay_ctrl_get_mask());  // relay 2 settles on
     assert_never_both(0x01, 0x02);
     TEST_ASSERT_EQUAL(RELAY_SRC_INPUT, events[n_events - 1].src);
+}
+
+TEST_CASE("SignalK loss leaves a relay on that an input or schedule holds", "[relay]")
+{
+    fresh();
+    cfg.relays[3].mode = RELAY_MODE_MOMENTARY;
+    start();
+    TEST_ESP_OK(relay_ctrl_set(1, true, RELAY_SRC_INPUT));
+    TEST_ESP_OK(relay_ctrl_set(2, true, RELAY_SRC_SCHEDULE));
+    TEST_ESP_OK(relay_ctrl_set(3, true, RELAY_SRC_SK));
+    TEST_ESP_OK(relay_ctrl_set(4, true, RELAY_SRC_INPUT));
+    n_events = 0;
+    relay_ctrl_sk_lost(0x0B);  // 1, 2 and the momentary 4
+    TEST_ASSERT_EQUAL_HEX8(0x03, relay_ctrl_get_mask());
+    TEST_ASSERT_EQUAL(2, n_events);  // only 3 and 4 changed
+}
+
+TEST_CASE("SignalK loss never switches a held relay on", "[relay]")
+{
+    fresh();
+    start();
+    relay_ctrl_sk_lost(0xFF);
+    TEST_ASSERT_EQUAL_HEX8(0x00, relay_ctrl_get_mask());
+    TEST_ASSERT_EQUAL(0, n_events);
+}
+
+TEST_CASE("SignalK loss still de-energises a held wiredNC relay's coil", "[relay]")
+{
+    fresh();
+    cfg.relays[0].wired_nc = true;
+    start();
+    TEST_ESP_OK(relay_ctrl_set(1, false, RELAY_SRC_WEB));  // coil energised
+    relay_ctrl_sk_lost(0x01);
+    TEST_ASSERT_EQUAL_HEX8(0x00, chip.regs[TCA9554_REG_OUTPUT]);
+}
+
+TEST_CASE("SignalK loss keeps a held relay's pending interlock switch-on", "[relay]")
+{
+    fresh();
+    cfg.relays[0].interlock = 2;
+    cfg.relays[1].interlock = 1;
+    cfg.interlock_dead_ms = 100;
+    start();
+    TEST_ESP_OK(relay_ctrl_set(2, true, RELAY_SRC_SK));
+    TEST_ESP_OK(relay_ctrl_set(1, true, RELAY_SRC_INPUT));  // waits out the dead time
+    relay_ctrl_sk_lost(0x01);
+    clock_ms += 100;
+    relay_ctrl_tick();
+    TEST_ASSERT_EQUAL_HEX8(0x01, relay_ctrl_get_mask());
 }

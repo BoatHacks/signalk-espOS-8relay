@@ -500,8 +500,10 @@ that moment.
 
 ### 7.5 If the network or power is lost
 
-- **SignalK unreachable for longer than the grace period:** relays set to
-  *switch off* switch off; the rest stay as they are. NMEA 2000 and input
+- **SignalK unreachable for longer than the grace period:** a relay that is
+  on because its *follow* input is on, or because a schedule says so right
+  now (a bilge pump on a float switch, an anchor light), stays on. Other
+  relays set to *switch off* do; the rest stay as they are. NMEA 2000 and input
   overrides keep working.
 - **Board restart (e.g. after an update):** relays set to *keep last state*
   stay as they were, without switching; the rest switch off.
