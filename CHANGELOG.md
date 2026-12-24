@@ -8,7 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Each version starts with a one-line summary (at most 127 bytes): boards show
 it as the update's notes, and *Cut release* refuses a version without one.
 
-## [Unreleased]
+## [0.4.1] - 2026-12-24
+
+Review fixes: held relays stay on when SignalK is lost, acknowledging an input alarm silences the buzzer, and more.
 
 ### Added
 
