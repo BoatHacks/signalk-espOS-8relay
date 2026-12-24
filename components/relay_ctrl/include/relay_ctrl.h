@@ -89,8 +89,10 @@ bool relay_ctrl_is_momentary(uint8_t channel);
 esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg);
 
 // SignalK has been unreachable for the grace period: switch off every relay
-// whose effective policy is default-safe.
-void relay_ctrl_sk_lost(void);
+// whose effective policy is default-safe, except those in `held` (bit n-1 =
+// relay n: a follow input or a schedule is asking it to be on), which stay as
+// they are. Momentary and `wiredNC` relays ignore `held`.
+void relay_ctrl_sk_lost(uint8_t held);
 
 // Call every ~10 ms: ends momentary pulses and saves `hold` state when due.
 void relay_ctrl_tick(void);
