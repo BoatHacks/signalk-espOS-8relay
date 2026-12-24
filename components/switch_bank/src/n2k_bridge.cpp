@@ -37,6 +37,9 @@ constexpr unsigned char kDefaultAddress = 34;
 // canboat gives no interval for 127501; switch banks commonly repeat it
 // every 2 s besides sending on change.
 constexpr uint32_t kStatusPeriodMs = 2000;
+// Changes closer together than this share one send, so an input chattering
+// at the debounce floor doesn't put ~50 status pairs a second on the bus.
+constexpr uint32_t kStatusMinGapMs = 100;
 constexpr uint32_t kLoopMs = 10;
 
 constexpr unsigned char kPriority = 3;
@@ -50,8 +53,10 @@ const unsigned long kTransmitPgns[] = {SWITCH_BANK_PGN_STATUS, N2K_ALERT_PGN, N2
 // response + both position PGNs + the 0 terminator.
 unsigned long g_receive_pgns[5] = {SWITCH_BANK_PGN_CONTROL, N2K_ALERT_PGN_RESPONSE, 0, 0, 0};
 
+// Added while the NMEA 2000 task is already reading the table: `arg` is
+// written first and `cb` published after it.
 struct MsgListener {
-  n2k_bridge_msg_listener_t cb = nullptr;
+  std::atomic<n2k_bridge_msg_listener_t> cb{nullptr};
   void *arg = nullptr;
 };
 MsgListener g_msg_listeners[N2K_BRIDGE_MAX_MSG_LISTENERS];
@@ -171,7 +176,8 @@ void on_message(const tN2kMsg &msg) {
   // doesn't know what they mean, it just owns the one bus the library will
   // only hand a single message handler for.
   for (auto &l : g_msg_listeners) {
-    if (l.cb) l.cb(static_cast<uint32_t>(msg.PGN), msg.Data, static_cast<uint8_t>(msg.DataLen), l.arg);
+    const n2k_bridge_msg_listener_t cb = l.cb.load(std::memory_order_acquire);
+    if (cb) cb(static_cast<uint32_t>(msg.PGN), msg.Data, static_cast<uint8_t>(msg.DataLen), l.arg);
   }
   if (msg.PGN == N2K_ALERT_PGN_RESPONSE) {
     // Sent on the task's next alerts tick.
@@ -215,7 +221,11 @@ void n2k_task(void *) {
       nvs_commit(s.nvs);
     }
     const TickType_t now = xTaskGetTickCount();
-    if (s.changed.exchange(false) || now - last_status >= pdMS_TO_TICKS(kStatusPeriodMs)) {
+    // `changed` stays set until the gap has passed, so the last state always
+    // goes out.
+    if ((s.changed.load() && now - last_status >= pdMS_TO_TICKS(kStatusMinGapMs)) ||
+        now - last_status >= pdMS_TO_TICKS(kStatusPeriodMs)) {
+      s.changed.store(false);
       send_all();
       last_status = now;
     }
@@ -312,9 +322,9 @@ extern "C" void n2k_bridge_get_status(n2k_bridge_status_t *out) {
 
 extern "C" esp_err_t n2k_bridge_add_msg_listener(n2k_bridge_msg_listener_t cb, void *arg) {
   for (auto &l : g_msg_listeners) {
-    if (!l.cb) {
-      l.cb = cb;
+    if (!l.cb.load()) {
       l.arg = arg;
+      l.cb.store(cb, std::memory_order_release);
       return ESP_OK;
     }
   }
