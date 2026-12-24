@@ -17,6 +17,9 @@ it as the update's notes, and *Cut release* refuses a version without one.
   scheduled anchor light went off after the grace period and stayed off
   until the input or schedule next changed. Such a relay is left as it is;
   nothing is switched on. HARDWARE_TESTS.md B14.
+- The relay page's date and time field now follows the clock until you type
+  in it. It was filled once when the page loaded, so pressing *Set* later
+  put the board's clock back by the time the page had been open.
 
 ## [0.4.0] - 2026-10-01
 
