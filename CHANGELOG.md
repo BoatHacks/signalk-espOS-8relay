@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Each version starts with a one-line summary (at most 127 bytes): boards show
 it as the update's notes, and *Cut release* refuses a version without one.
 
+## [Unreleased]
+
+### Fixed
+
+- Changing *Wired to NC* while the board is running now reports the relay's
+  new state at once: to SignalK (which stayed wrong with the republish
+  interval at 0), the relay page and the counters, which start counting
+  runtime from the new state without counting a cycle.
+
 ## [0.4.0] - 2026-10-01
 
 Input alarms on NMEA 2000 and the buzzer, setting the clock by hand, espOS 0.12.1 and review fixes.

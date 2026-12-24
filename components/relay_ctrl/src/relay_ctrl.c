@@ -290,6 +290,7 @@ void relay_ctrl_update_config(const device_config_t *cfg)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t old_hold = hold_mask();
+    const uint8_t old_wnc = wired_nc_mask();
     const uint32_t now = s.hw.now_ms();
     uint32_t old_limit[BOARD_CHANNELS];
     for (int i = 0; i < BOARD_CHANNELS; i++) {
@@ -339,7 +340,11 @@ void relay_ctrl_update_config(const device_config_t *cfg)
     const uint8_t after = s.mask;
     const uint8_t wnc = wired_nc_mask();
     xSemaphoreGive(s.lock);
-    notify(before ^ wnc, after ^ wnc, RELAY_SRC_INTERLOCK);
+    // What each relay reports can change because its coil did (an interlock
+    // conflict above) or only because `wiredNC` did.
+    const uint8_t changed = (before ^ old_wnc) ^ (after ^ wnc);
+    notify_bits(changed & conflict, after ^ wnc, RELAY_SRC_INTERLOCK);
+    notify_bits(changed & (uint8_t)~conflict, after ^ wnc, RELAY_SRC_CONFIG);
 }
 
 // relay_ctrl_set() and relay_ctrl_toggle(): `on_req` < 0 means "the opposite
@@ -596,7 +601,8 @@ bool relay_ctrl_source_chirps(relay_source_t src)
     case RELAY_SRC_FAILSAFE:
     case RELAY_SRC_MAX_ON:
     case RELAY_SRC_INTERLOCK:
-    case RELAY_SRC_SCHEDULE: return false;
+    case RELAY_SRC_SCHEDULE:
+    case RELAY_SRC_CONFIG: return false;
     }
     return false;
 }

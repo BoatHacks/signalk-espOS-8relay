@@ -993,3 +993,19 @@ TEST_CASE("interlock: input overrides get the same enforcement as any other sour
     assert_never_both(0x01, 0x02);
     TEST_ASSERT_EQUAL(RELAY_SRC_INPUT, events[n_events - 1].src);
 }
+
+TEST_CASE("changing wiredNC live reports the flipped state without switching", "[relay]")
+{
+    fresh();
+    start();
+    cfg.relays[2].wired_nc = true;
+    relay_ctrl_update_config(&cfg);
+    TEST_ASSERT_EQUAL(1, n_events);
+    TEST_ASSERT_EQUAL(3, events[0].channel);
+    TEST_ASSERT_TRUE(events[0].on);
+    TEST_ASSERT_EQUAL(RELAY_SRC_CONFIG, events[0].src);
+    TEST_ASSERT_EQUAL(0, chip.n_writes);
+
+    relay_ctrl_update_config(&cfg);  // unchanged: nothing to say
+    TEST_ASSERT_EQUAL(1, n_events);
+}

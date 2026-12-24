@@ -411,7 +411,8 @@ and *Off*; *Stop* ends a pulse early.
 
 Under each relay's name the page shows what switched it last and how long
 ago: SignalK, NMEA 2000, this page, an input, the end of a pulse, the
-SignalK-loss fail-safe, the maximum on-time, or start-up. The serial log
+SignalK-loss fail-safe, the maximum on-time, a settings change (*Wired to
+NC*), or start-up. The serial log
 prints the same for every change, e.g. `relay 3 on by nmea2000`.
 
 The page switches relays the same way SignalK and NMEA 2000 do: a
