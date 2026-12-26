@@ -162,7 +162,10 @@ static void report_fault(esp_err_t err)
     s.i2c_fault = true;
 }
 
-// Write `target` to the chip (one retry). On success it becomes s.mask.
+static void adopt_chip_state_locked(void);
+
+// Write `target` to the chip (one retry). On success it becomes s.mask; on
+// failure s.mask follows whatever the chip can be read to hold.
 static esp_err_t commit_locked(uint8_t target)
 {
     if (target == s.mask) {
@@ -174,6 +177,7 @@ static esp_err_t commit_locked(uint8_t target)
     }
     if (err != ESP_OK) {
         report_fault(err);
+        adopt_chip_state_locked();
         return err;
     }
     if (s.i2c_fault) {
@@ -202,6 +206,31 @@ static void track_max_on_locked(uint8_t before, uint8_t restart)
             s.limited |= bit;
         }
     }
+}
+
+// A failed write can still have changed the outputs. Report what the chip
+// holds, and give a relay that came on that way its usual time limit.
+static void adopt_chip_state_locked(void)
+{
+    uint8_t reg;
+    if (tca9554_read_outputs(&s.hw.expander, &reg) != ESP_OK) {
+        return;  // unreadable: the last confirmed state is the best there is
+    }
+    const uint8_t before = s.mask;
+    const uint8_t now_on = from_reg(reg);
+    if ((now_on ^ before) & hold_mask()) {
+        s.save_pending = true;
+    }
+    s.mask = now_on;
+    s.pulsing &= now_on;
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        const uint8_t bit = 1u << i;
+        if ((now_on & bit) && !(before & bit) && is_momentary(i)) {
+            s.pulse_end[i] = s.hw.now_ms() + s.cfg.relays[i].pulse_ms;
+            s.pulsing |= bit;
+        }
+    }
+    track_max_on_locked(before, 0);
 }
 
 // Tell listeners about every relay named in `changed`, reporting `after`
@@ -290,6 +319,7 @@ void relay_ctrl_update_config(const device_config_t *cfg)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t old_hold = hold_mask();
+    const uint8_t old_wnc = wired_nc_mask();
     const uint32_t now = s.hw.now_ms();
     uint32_t old_limit[BOARD_CHANNELS];
     for (int i = 0; i < BOARD_CHANNELS; i++) {
@@ -339,7 +369,11 @@ void relay_ctrl_update_config(const device_config_t *cfg)
     const uint8_t after = s.mask;
     const uint8_t wnc = wired_nc_mask();
     xSemaphoreGive(s.lock);
-    notify(before ^ wnc, after ^ wnc, RELAY_SRC_INTERLOCK);
+    // What each relay reports can change because its coil did (an interlock
+    // conflict above) or only because `wiredNC` did.
+    const uint8_t changed = (before ^ old_wnc) ^ (after ^ wnc);
+    notify_bits(changed & conflict, after ^ wnc, RELAY_SRC_INTERLOCK);
+    notify_bits(changed & (uint8_t)~conflict, after ^ wnc, RELAY_SRC_CONFIG);
 }
 
 // relay_ctrl_set() and relay_ctrl_toggle(): `on_req` < 0 means "the opposite
@@ -360,7 +394,9 @@ static esp_err_t set_or_toggle(uint8_t channel, int on_req, relay_source_t src)
 
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t before = s.mask;
-    const bool on = on_req < 0 ? !(s.mask & bit) : ((bool)on_req != s.cfg.relays[i].wired_nc);
+    // A toggle while this relay waits out its interlock dead time takes the
+    // "on" back: it counts as already on its way there.
+    const bool on = on_req < 0 ? !((s.mask | s.pending_on) & bit) : ((bool)on_req != s.cfg.relays[i].wired_nc);
     esp_err_t err = ESP_OK;
 
     if (!on) {
@@ -467,7 +503,7 @@ esp_err_t relay_ctrl_add_listener(relay_listener_t cb, void *arg)
     return ESP_ERR_NO_MEM;
 }
 
-void relay_ctrl_sk_lost(void)
+void relay_ctrl_sk_lost(uint8_t held)
 {
     xSemaphoreTake(s.lock, portMAX_DELAY);
     const uint8_t before = s.mask;
@@ -476,7 +512,19 @@ void relay_ctrl_sk_lost(void)
     // §2, §4). A wiredNC relay then correctly *reports* on afterwards (its
     // NC-wired load is powered by a de-energized coil): that's translated
     // below for listeners, not re-inverted a second time here.
-    const uint8_t off = (uint8_t)~hold_mask();
+    // A relay that a follow input or a schedule is asking to be on is left
+    // alone too: neither would ask again until its next change, so switching
+    // it off would leave a bilge pump or anchor light off for good. This
+    // only keeps a relay as it is, never switches one on. Not for momentary
+    // relays (their pulse is cut short, as ever), and not for `wiredNC`
+    // ones: "on" is their de-energised coil, which this leaves anyway.
+    uint8_t keep = held & (uint8_t)~wired_nc_mask();
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        if (is_momentary(i)) {
+            keep &= ~(1u << i);
+        }
+    }
+    const uint8_t off = (uint8_t)~(hold_mask() | keep);
     if (commit_locked(s.mask & ~off) == ESP_OK) {
         s.pulsing &= ~off;
         track_max_on_locked(before, 0);
@@ -491,12 +539,10 @@ void relay_ctrl_sk_lost(void)
     notify(before ^ wnc, after ^ wnc, RELAY_SRC_FAILSAFE);
 }
 
-void relay_ctrl_tick(void)
+// End the pulses and maximum on-times that are due. `*after_pulses` gets the
+// state between the two, so each can be reported with its own source.
+static void expire_locked(uint32_t now, uint8_t *after_pulses)
 {
-    xSemaphoreTake(s.lock, portMAX_DELAY);
-    const uint32_t now = s.hw.now_ms();
-    const uint8_t before = s.mask;
-
     uint8_t ended = 0;
     for (int i = 0; i < BOARD_CHANNELS; i++) {
         if ((s.pulsing & (1u << i)) && deadline_passed(now, s.pulse_end[i])) {
@@ -506,7 +552,7 @@ void relay_ctrl_tick(void)
     if (ended && commit_locked(s.mask & ~ended) == ESP_OK) {
         s.pulsing &= ~ended;
     }
-    const uint8_t after_pulses = s.mask;
+    *after_pulses = s.mask;
 
     uint8_t expired = 0;
     for (int i = 0; i < BOARD_CHANNELS; i++) {
@@ -517,6 +563,28 @@ void relay_ctrl_tick(void)
     if (expired && commit_locked(s.mask & ~expired) == ESP_OK) {
         s.limited &= ~expired;
     }
+}
+
+void relay_ctrl_expire(void)
+{
+    xSemaphoreTake(s.lock, portMAX_DELAY);
+    const uint8_t before = s.mask;
+    uint8_t after_pulses;
+    expire_locked(s.hw.now_ms(), &after_pulses);
+    const uint8_t after = s.mask;
+    const uint8_t wnc = wired_nc_mask();
+    xSemaphoreGive(s.lock);
+    notify(before ^ wnc, after_pulses ^ wnc, RELAY_SRC_PULSE_END);
+    notify(after_pulses ^ wnc, after ^ wnc, RELAY_SRC_MAX_ON);
+}
+
+void relay_ctrl_tick(void)
+{
+    xSemaphoreTake(s.lock, portMAX_DELAY);
+    const uint32_t now = s.hw.now_ms();
+    const uint8_t before = s.mask;
+    uint8_t after_pulses;
+    expire_locked(now, &after_pulses);
     const uint8_t after_max_on = s.mask;
 
     // Interlocked relays (issue #8, plan 15) whose dead time has run out.
@@ -596,7 +664,8 @@ bool relay_ctrl_source_chirps(relay_source_t src)
     case RELAY_SRC_FAILSAFE:
     case RELAY_SRC_MAX_ON:
     case RELAY_SRC_INTERLOCK:
-    case RELAY_SRC_SCHEDULE: return false;
+    case RELAY_SRC_SCHEDULE:
+    case RELAY_SRC_CONFIG: return false;
     }
     return false;
 }

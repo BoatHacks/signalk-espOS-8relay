@@ -108,6 +108,20 @@ void counters_on_change(counters_kind_t kind, uint8_t channel, bool on, uint32_t
     xSemaphoreGive(s.lock);
 }
 
+void counters_resync(counters_kind_t kind, uint8_t channel, bool on, uint32_t now_ms)
+{
+    slot_t *slot = slot_of(kind, channel);
+    if (!slot || !s.lock) {
+        return;
+    }
+    xSemaphoreTake(s.lock, portMAX_DELAY);
+    fold_running_locked(slot, now_ms);
+    slot->seen = true;
+    slot->on = on;
+    slot->on_since_ms = now_ms;
+    xSemaphoreGive(s.lock);
+}
+
 void counters_get(counters_kind_t kind, uint8_t channel, uint32_t now_ms, uint32_t *cycles, uint32_t *runtime_s)
 {
     slot_t *slot = slot_of(kind, channel);

@@ -47,6 +47,10 @@ void schedule_eval_init(const schedule_eval_io_t *io);
 void schedule_eval_tick(const device_config_t *cfg, bool time_valid, const espos_time_parts_t *local, double lat,
                          double lon);
 
+// Relays (bit n-1 = relay n) whose schedule is in an "on" window, as of the
+// last tick. Empty without a valid time. Call from the task that ticks.
+uint8_t schedule_eval_held_relays(void);
+
 void schedule_eval_reset(void);  // tests only
 
 #ifdef __cplusplus

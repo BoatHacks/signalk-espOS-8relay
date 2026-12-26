@@ -8,6 +8,7 @@ dependencies:
     version: "0.45.1"
     rules:
       - if: "target != linux"
+  espressif/cjson: "^1.7.19"
   # NMEA 2000 protocol layer (MIT). No releases are tagged, so pin a commit.
   ttlappalainen/nmea2000:
     git: https://github.com/ttlappalainen/NMEA2000.git
