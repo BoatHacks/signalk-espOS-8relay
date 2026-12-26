@@ -383,6 +383,8 @@ User-tunable (via config store, §6.3):
   `electrical.controls.*` tree (§6.1a, RFC 0009 compatibility; see
   RFC-441-DIGITAL-SWITCHING.md). Any combination is valid, including both
   off (NMEA2000-only operation).
+- `n2kEnable`: bool, default `true` — off: NMEA 2000 is not started
+  (nothing sent or received). Needs a restart.
 - `n2kAlerts`: bool, default `true` — input alarms also raised as NMEA
   2000 alerts (§6.2). Applies live.
 - `ledBrightness`: status LED brightness, 0–100 % (default `10`; 0 = off).

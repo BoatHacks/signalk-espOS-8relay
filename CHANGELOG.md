@@ -10,6 +10,10 @@ it as the update's notes, and *Cut release* refuses a version without one.
 
 ## [Unreleased]
 
+### Added
+
+- A *NMEA 2000* setting (on by default) that keeps the board off the bus.
+
 ## [0.5.0-testing.3] - 2026-12-23
 
 Test build: CAN frames are retransmitted instead of being sent once.

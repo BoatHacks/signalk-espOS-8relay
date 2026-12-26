@@ -848,7 +848,9 @@ void app_main(void)
         .input_mask = input_sense_get_mask,
     };
     // NMEA 2000 failing must not stop SignalK control.
-    if (n2k_bridge_start(&n2k_io, &cfg) != ESP_OK) {
+    if (!cfg.n2k_enabled) {
+        ESP_LOGI(TAG, "NMEA 2000 off (setting)");
+    } else if (n2k_bridge_start(&n2k_io, &cfg) != ESP_OK) {
         ESP_LOGE(TAG, "NMEA 2000 unavailable");
     } else if (n2k_bridge_add_msg_listener(position_n2k_on_msg, NULL) != ESP_OK) {
         // Schedules' N2K position source (issue #9, plan 16): the listener

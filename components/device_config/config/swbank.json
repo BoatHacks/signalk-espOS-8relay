@@ -533,6 +533,15 @@
       "description": "Paths in the style of SignalK RFC 0009. Relays can be switched through them."
     },
     {
+      "name": "n2k_enable",
+      "type": "bool",
+      "default": true,
+      "restart_required": true,
+      "group": "General",
+      "title": "NMEA 2000",
+      "description": "Off keeps the board off the bus: no switch status, no switching from the bus, no alarm alerts, and no position for schedules (they use the fallback position). SignalK, the relay page, inputs and schedules keep working."
+    },
+    {
       "name": "n2k_alerts",
       "type": "bool",
       "default": true,
