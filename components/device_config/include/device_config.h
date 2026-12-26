@@ -133,6 +133,7 @@ typedef struct {
     bool eth_enabled;
     bool publish_switches_tree;
     bool publish_controls_tree;
+    bool n2k_enabled;  // "n2k_enable": off = NMEA 2000 is never started
     // Input alarms also raised as NMEA 2000 alerts, PGN 126983/126985
     // (plan 21). Applies live.
     bool n2k_alerts;

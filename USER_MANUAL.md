@@ -279,6 +279,7 @@ overrides.
 | Buzzer frequency | 2700 Hz | Tone of the buzzer, 42–10000 Hz. Applies at once; try it with *Test buzzer* on the relay page. |
 | Buzzer on events | Off | Chirp on boot, a BOOT-button action, a relay switching on/off, or an input changing (section 7.7). Separate from *Buzzer on alarm*. |
 | Interlock dead time | 100 ms | How long an interlocked relay's partner stays off before it switches on (0–2000 ms). Applies to every interlocked pair (section 6.3). |
+| NMEA 2000 | On | Turn off to keep the board off the bus: it sends nothing, can't be switched from the bus, raises no alerts there and gets no position from it (schedules use the fallback position). SignalK and the relay page keep working. Applies after a restart. |
 | Input alarms on NMEA 2000 | On | Also raise input alarms as NMEA 2000 alerts (section 7.3). Applies at once. |
 | Ethernet enabled | On | Off = WiFi only. To use Ethernet only, turn off espOS's WiFi "Station enabled" setting instead. No setup access point appears while Ethernet is connected, unless you turn on espOS's WiFi setting "Access point while online". |
 
