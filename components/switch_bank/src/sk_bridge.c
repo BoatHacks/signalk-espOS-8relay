@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cJSON.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
@@ -297,6 +298,30 @@ static esp_err_t on_put(const char *path, const char *value_json, void *arg)
     return s.io.set_relay(ch, on) == ESP_OK ? ESP_OK : ESP_FAIL;
 }
 
+// ------------------------------------------------------- acknowledgement
+
+// The server silences or acknowledges one of our notifications by sending it
+// back without "sound" in its method. Runs on espOS's stream task.
+static void on_notification(const char *value_json, void *arg)
+{
+    cJSON *v = cJSON_Parse(value_json);
+    const cJSON *state = cJSON_GetObjectItemCaseSensitive(v, "state");
+    const cJSON *method = cJSON_GetObjectItemCaseSensitive(v, "method");
+    // "normal" is our own clear, not anyone's acknowledgement.
+    if (cJSON_IsString(state) && strcmp(state->valuestring, "normal") != 0 && cJSON_IsArray(method)) {
+        bool sound = false;
+        const cJSON *m;
+        cJSON_ArrayForEach(m, method)
+        {
+            sound = sound || (cJSON_IsString(m) && strcmp(m->valuestring, "sound") == 0);
+        }
+        if (!sound) {
+            s.io.alarm_acked((uint8_t)(uintptr_t)arg);
+        }
+    }
+    cJSON_Delete(v);
+}
+
 // ---------------------------------------------------------------- public
 
 esp_err_t sk_bridge_init(void)
@@ -339,6 +364,15 @@ esp_err_t sk_bridge_start(const sk_api_t *api, const sk_bridge_io_t *io, const d
             char path[PATH_MAX_LEN];
             make_path(path, t, false, ch, "state");
             err = s.api.put_register(path, on_put, (void *)(uintptr_t)ch);
+        }
+    }
+    // Every input, whatever its alarm setting: that applies live. A failure
+    // costs only the buzzer's silencing, so it doesn't fail the start.
+    for (tree_t t = TREE_SWITCHES; s.api.subscribe && s.io.alarm_acked && inputs_on() && t <= TREE_CONTROLS; t++) {
+        for (uint8_t ch = 1; tree_on(t) && ch <= BOARD_CHANNELS; ch++) {
+            char path[NOTIF_PATH_MAX_LEN];
+            make_notif_path(path, sizeof(path), t, ch, "state");
+            s.api.subscribe(path, on_notification, (void *)(uintptr_t)ch);
         }
     }
     s.started = true;

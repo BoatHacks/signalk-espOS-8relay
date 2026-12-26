@@ -8,7 +8,7 @@
 
 #define MAX_CALLS 512
 
-typedef enum { CALL_NUMBER, CALL_STRING, CALL_META, CALL_PUT_REG, CALL_JSON } call_kind_t;
+typedef enum { CALL_NUMBER, CALL_STRING, CALL_META, CALL_PUT_REG, CALL_JSON, CALL_SUB } call_kind_t;
 
 static struct {
     call_kind_t kind;
@@ -16,6 +16,7 @@ static struct {
     char text[200];
     double number;
     sk_put_handler_t cb;
+    sk_value_handler_t sub;
     void *arg;
 } calls[MAX_CALLS];
 static int n_calls;
@@ -65,7 +66,23 @@ static esp_err_t pub_json(const char *path, const char *json)
     return ESP_OK;
 }
 
-static const sk_api_t api = {pub_number, pub_string, meta, put_reg, pub_json};
+static esp_err_t sub(const char *path, sk_value_handler_t cb, void *arg)
+{
+    record(CALL_SUB, path);
+    calls[n_calls].sub = cb;
+    calls[n_calls++].arg = arg;
+    return ESP_OK;
+}
+
+static const sk_api_t api = {pub_number, pub_string, meta, put_reg, pub_json, sub};
+
+static int acked_calls;
+static uint8_t acked_ch;
+static void on_acked(uint8_t ch)
+{
+    acked_calls++;
+    acked_ch = ch;
+}
 
 static int count(call_kind_t kind)
 {
@@ -128,7 +145,8 @@ static void input_counters(uint8_t ch, uint32_t *cycles, uint32_t *runtime_s)
 }
 
 static const sk_bridge_io_t io = {set_relay,  get_relays, get_ready,      get_inputs,
-                                   on_sk_lost, now,        relay_counters, input_counters};
+                                   on_sk_lost, now,        relay_counters, input_counters,
+                                   on_acked};
 
 // --------------------------------------------------------------- fixtures
 
@@ -137,7 +155,7 @@ static device_config_t cfg;
 static void fresh(void)
 {
     sk_bridge_reset();
-    n_calls = n_sets = sk_lost_calls = 0;
+    n_calls = n_sets = sk_lost_calls = acked_calls = 0;
     relay_mask = input_mask = 0;
     inputs_ready = true;
     set_result = ESP_OK;
@@ -757,4 +775,25 @@ TEST_CASE("enabling the alarm setting live raises it for an input already on", "
     int i = find(CALL_JSON, "notifications.electrical.switches.bank.1.1.state");
     TEST_ASSERT_TRUE(i >= 0);
     TEST_ASSERT_NOT_NULL(strstr(calls[i].text, "\"state\":\"warn\""));
+}
+
+TEST_CASE("a notification sent back without sound acknowledges the input", "[sk_bridge]")
+{
+    fresh();
+    start();
+    const int i = find(CALL_SUB, "notifications.electrical.switches.bank.1.3.state");
+    TEST_ASSERT_GREATER_OR_EQUAL(0, i);
+    sk_value_handler_t cb = calls[i].sub;
+    void *arg = calls[i].arg;
+
+    cb("{\"state\":\"alarm\",\"method\":[\"visual\",\"sound\"]}", arg);  // our own raise
+    cb("{\"state\":\"normal\",\"method\":[]}", arg);                      // our own clear
+    cb("null", arg);
+    cb("not json", arg);
+    TEST_ASSERT_EQUAL(0, acked_calls);
+
+    cb("{\"state\":\"alarm\",\"method\":[\"visual\"]}", arg);  // silenced
+    cb("{\"state\":\"alarm\",\"method\":[]}", arg);            // acknowledged
+    TEST_ASSERT_EQUAL(2, acked_calls);
+    TEST_ASSERT_EQUAL(3, acked_ch);
 }

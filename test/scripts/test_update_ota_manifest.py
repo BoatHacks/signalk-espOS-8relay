@@ -104,5 +104,30 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(versions(out, "beta"), ["v0.1.0", "v0.0.7"])
 
 
+class Promote(unittest.TestCase):
+    def test_beta_build_goes_to_stable_unchanged(self):
+        man = add(add({}, "v0.1.0", False), "v0.2.0", True, "notes")
+        out = m.promote(man, "v0.2.0")
+        self.assertEqual(versions(out, "stable"), ["v0.2.0", "v0.1.0"])
+        self.assertEqual(versions(out, "beta"), ["v0.2.0", "v0.1.0"])
+        a, b = [x for x in out["builds"] if x["version"] == "v0.2.0"]
+        self.assertEqual({**a, "channel": None}, {**b, "channel": None})
+
+    def test_nothing_to_do(self):
+        man = add({}, "v0.1.0", False)
+        self.assertIsNone(m.promote(man, "v0.1.0"))  # already stable
+        self.assertIsNone(m.promote(man, "v9.9.9"))  # not listed
+        self.assertIsNone(m.promote({}, "v0.1.0"))
+
+    def test_command_line(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "manifest.json")
+            with open(path, "w") as f:
+                json.dump(add({}, "v0.2.0", True), f)
+            subprocess.run([sys.executable, SCRIPT, "--manifest", path, "--version", "v0.2.0", "--promote"],
+                           check=True, capture_output=True)
+            with open(path) as f:
+                self.assertEqual(versions(json.load(f), "stable"), ["v0.2.0"])
+
 if __name__ == "__main__":
     unittest.main()

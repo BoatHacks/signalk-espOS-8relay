@@ -78,3 +78,12 @@ TEST_CASE("129029: a short buffer is rejected", "[position_n2k_pgn]")
     double lat, lon;
     TEST_ASSERT_FALSE(position_n2k_parse_129029(data, sizeof(data), &lat, &lon));
 }
+
+TEST_CASE("129025: a position outside the globe is rejected", "[position_n2k_pgn]")
+{
+    // latitude 100 deg, longitude 0: raw 1e9 little-endian
+    const uint8_t data[8] = {0x00, 0xCA, 0x9A, 0x3B, 0, 0, 0, 0};
+    double lat = 1, lon = 2;
+    TEST_ASSERT_FALSE(position_n2k_parse_129025(data, sizeof(data), &lat, &lon));
+    TEST_ASSERT_TRUE(lat == 1 && lon == 2);
+}
