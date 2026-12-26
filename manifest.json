@@ -5,6 +5,15 @@
     {
       "target": "esp32s3",
       "channel": "testing",
+      "version": "v0.5.0-testing.4",
+      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.4/signalk-espOS-8relay-v0.5.0-testing.4-ota.bin",
+      "size": 1839104,
+      "sha256": "4576e267397de0f575d496385f760f02e09564daf7a08c846392f6b152df2255",
+      "notes": "Test build: the 0.4.1 review fixes and a setting that turns NMEA 2000 off."
+    },
+    {
+      "target": "esp32s3",
+      "channel": "testing",
       "version": "v0.5.0-testing.3",
       "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.3/signalk-espOS-8relay-v0.5.0-testing.3-ota.bin",
       "size": 1839104,
@@ -18,15 +27,6 @@
       "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.2/signalk-espOS-8relay-v0.5.0-testing.2-ota.bin",
       "size": 1839104,
       "sha256": "194cc41f629a69c4b30d85f8f6f20b2e78e3dee32f72ff3a15d114ad952c355c",
-      "notes": ""
-    },
-    {
-      "target": "esp32s3",
-      "channel": "testing",
-      "version": "v0.5.0-testing.1",
-      "url": "https://github.com/BoatHacks/signalk-espOS-8relay/releases/download/v0.5.0-testing.1/signalk-espOS-8relay-v0.5.0-testing.1-ota.bin",
-      "size": 1773568,
-      "sha256": "a34ebfae652c7f56dad16b16a1a227aaac40611d1a0e603d6507a5cc1a0799a8",
       "notes": ""
     },
     {
