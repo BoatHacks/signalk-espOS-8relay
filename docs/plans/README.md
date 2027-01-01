@@ -41,6 +41,8 @@ were made on 2026-09-25 and are recorded in each plan.
 | 20 | [CODE_OF_CONDUCT.md and CONTRIBUTING.md](20-community-docs.md) | [#12](https://github.com/BoatHacks/signalk-espOS-8relay/issues/12) | — | Small, blocked on decisions |
 | 21 | [Input alarms as NMEA 2000 alerts](21-n2k-alerts.md) | [#3](https://github.com/BoatHacks/signalk-espOS-8relay/issues/3) follow-up | 06, 10 | Small–medium |
 | 22 | [Full code review before 1.0.0](22-pre-1.0-code-review.md) | — | all | Large, review only |
+| 23 | [espOS 0.30.0, still on ESP-IDF 6.0](23-espos-0.30.md) | — | — | Medium |
+| 24 | [ESP-IDF 6.1.1 and espOS 0.45.1](24-idf-6.1-espos-0.45.md) | — | 23 | Medium–large |
 
 ## Facts established while writing these plans
 
