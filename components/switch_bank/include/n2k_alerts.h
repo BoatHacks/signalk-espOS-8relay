@@ -85,6 +85,9 @@ void n2k_alerts_tick(n2k_alerts_t *a, bool inputs_ready, uint8_t input_mask, uin
 
 // A received 126984. True when it acknowledged one of our active alerts
 // (sent on the next tick).
+// Inputs (bit 0 = input 1) whose raised alert has been acknowledged.
+uint8_t n2k_alerts_acked_mask(const n2k_alerts_t *a);
+
 bool n2k_alerts_on_response(n2k_alerts_t *a, const uint8_t *data, size_t len);
 
 // The 126983 an active (or, `clearing`, a cleared) channel `ch` (1-8)

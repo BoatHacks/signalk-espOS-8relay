@@ -19,6 +19,8 @@ typedef struct {
     uint8_t (*relay_mask)(void);
     bool (*inputs_ready)(void);
     uint8_t (*input_mask)(void);
+    // Input `channel`'s alert was acknowledged on the bus. May be NULL.
+    void (*alarm_acked)(uint8_t channel);
 } n2k_bridge_io_t;
 
 // Start CAN and the NMEA 2000 task. Bank ids are read once (they need a

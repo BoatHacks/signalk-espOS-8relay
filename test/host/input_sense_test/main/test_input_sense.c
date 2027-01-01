@@ -386,3 +386,20 @@ TEST_CASE("one input can follow one relay and toggle another", "[input_sense]")
     TEST_ASSERT_EQUAL(2, overrides[1].ch);
     TEST_ASSERT_TRUE(overrides[1].toggle);
 }
+
+TEST_CASE("held relays are the ones whose follow input reads on", "[input_sense]")
+{
+    fresh();
+    cfg.relays[0].override_di = 2;  // follows input 2, which is on
+    cfg.relays[1].override_di = 3;  // follows input 3, which is off
+    cfg.relays[2].override_di = 2;  // a toggle link has no level
+    cfg.relays[2].link = INPUT_LINK_TOGGLE;
+    energise(2, true);
+    start();
+    TEST_ASSERT_EQUAL_HEX8(0, input_sense_held_relays());  // not settled yet
+    run_for(60);
+    TEST_ASSERT_EQUAL_HEX8(0x01, input_sense_held_relays());
+    energise(2, false);
+    run_for(60);
+    TEST_ASSERT_EQUAL_HEX8(0, input_sense_held_relays());
+}

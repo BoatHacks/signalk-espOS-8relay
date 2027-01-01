@@ -34,8 +34,8 @@ float switch even with no SignalK server running.
   failure that matters.
 - **Severity changed while active:** the type is part of the alert's
   identity, so the old one is cleared and a new one raised.
-- **Temporary silence** is not offered (support flag 0): the board has
-  nothing of its own to silence, and the MFD can still acknowledge.
+- **Temporary silence** is not offered (support flag 0). An acknowledge
+  silences the board's buzzer for that input.
 - **Same conditions as the SignalK notification:** only once inputs have
   settled after boot, not when the input bank is unusable (id clash).
 - **Setting** `n2k_alerts` (bool, default on, applies live). Needed

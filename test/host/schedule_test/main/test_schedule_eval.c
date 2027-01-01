@@ -419,3 +419,26 @@ TEST_CASE("an entry moved to another relay syncs the new relay at once", "[sched
     TEST_ASSERT_EQUAL(5, calls[1].channel);
     TEST_ASSERT_TRUE(calls[1].on);
 }
+
+TEST_CASE("held relays are the ones inside a scheduled on window", "[schedule_eval]")
+{
+    fresh();
+    reset_cfg();
+    entry(1)->relay = 3;
+    entry(1)->days = 0x7F;
+    entry(1)->on = (schedule_time_t){.kind = SCHEDULE_TIME_CLOCK, .minute_of_day = 10 * 60};
+    entry(1)->off = (schedule_time_t){.kind = SCHEDULE_TIME_CLOCK, .minute_of_day = 14 * 60};
+
+    espos_time_parts_t local = local_at(2026, 9, 28, 1, 12, 0, 0);
+    schedule_eval_tick(&s_cfg, true, &local, 0, 0);
+    TEST_ASSERT_EQUAL_HEX8(0x04, schedule_eval_held_relays());
+
+    local = local_at(2026, 9, 28, 1, 15, 0, 0);
+    schedule_eval_tick(&s_cfg, true, &local, 0, 0);
+    TEST_ASSERT_EQUAL_HEX8(0, schedule_eval_held_relays());
+
+    local = local_at(2026, 9, 28, 1, 12, 0, 0);
+    schedule_eval_tick(&s_cfg, true, &local, 0, 0);
+    schedule_eval_tick(&s_cfg, false, &local, 0, 0);
+    TEST_ASSERT_EQUAL_HEX8(0, schedule_eval_held_relays());
+}

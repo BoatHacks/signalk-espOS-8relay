@@ -1,5 +1,17 @@
 #include "position_n2k_pgn.h"
 
+// A fix outside the globe is a broken sender, not a position. Written so
+// that a NaN fails too.
+static bool store_if_on_earth(double la, double lo, double *lat, double *lon)
+{
+    if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) {
+        return false;
+    }
+    *lat = la;
+    *lon = lo;
+    return true;
+}
+
 static int32_t read_i32_le(const uint8_t *p)
 {
     uint32_t v = (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
@@ -25,9 +37,7 @@ bool position_n2k_parse_129025(const uint8_t *data, uint8_t len, double *lat, do
     if (lat_raw == 0x7FFFFFFF || lon_raw == 0x7FFFFFFF) {
         return false;
     }
-    *lat = lat_raw * 1e-7;
-    *lon = lon_raw * 1e-7;
-    return true;
+    return store_if_on_earth(lat_raw * 1e-7, lon_raw * 1e-7, lat, lon);
 }
 
 bool position_n2k_parse_129029(const uint8_t *data, uint8_t len, double *lat, double *lon)
@@ -40,7 +50,5 @@ bool position_n2k_parse_129029(const uint8_t *data, uint8_t len, double *lat, do
     if (lat_raw == (int64_t)0x7FFFFFFFFFFFFFFFLL || lon_raw == (int64_t)0x7FFFFFFFFFFFFFFFLL) {
         return false;
     }
-    *lat = (double)lat_raw * 1e-16;
-    *lon = (double)lon_raw * 1e-16;
-    return true;
+    return store_if_on_earth((double)lat_raw * 1e-16, (double)lon_raw * 1e-16, lat, lon);
 }
