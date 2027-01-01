@@ -15,9 +15,18 @@ it as the update's notes, and *Cut release* refuses a version without one.
 - A *testing* update channel. Tags containing `-testing` are offered only to
   boards set to it.
 
+### Fixed
+
+- NMEA 2000 frames that lose arbitration or hit a bus error are sent again
+  instead of being dropped.
+
 ### Changed
 
-- espOS 0.30.0. The patched copy of `espos_n2k` is gone.
+- espOS 0.46.0 on ESP-IDF 6.1.1. The patched copy of `espos_n2k` is gone.
+- Without an API key, the board only answers requests that reach it by IP
+  address, a one-word name or a `.local` name. A router name such as
+  `relay.fritz.box` gets "403 forbidden_host" until it is added to the
+  allowed hosts or an API key is set.
 - The setup access point is no longer raised while Ethernet is connected,
   and asks for the API key once one is set. Three quick power cycles open it
   without the key for 10 minutes.

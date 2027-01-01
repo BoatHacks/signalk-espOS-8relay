@@ -43,7 +43,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: espressif/idf:v6.0.3
+    container: espressif/idf:v6.1.1
     env:
       # Non-empty for a release; empty for a manual build.
       RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}

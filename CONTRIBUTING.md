@@ -17,7 +17,7 @@ For a firmware bug, please include:
 
 ## Building and testing
 
-- ESP-IDF v6.0.3, `idf.py build`.
+- ESP-IDF v6.1.1, `idf.py build`.
 - Host tests: `test/host/run_all.sh`.
 - Script tests: `python3 -m unittest discover -s test/scripts`.
 

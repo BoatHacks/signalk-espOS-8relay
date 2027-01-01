@@ -8,7 +8,7 @@ on:
 jobs:
   firmware:
     runs-on: ubuntu-latest
-    container: espressif/idf:v6.0.3
+    container: espressif/idf:v6.1.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build for esp32s3
@@ -23,7 +23,7 @@ jobs:
 
   host-tests:
     runs-on: ubuntu-latest
-    container: espressif/idf:v6.0.3
+    container: espressif/idf:v6.1.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install host build dependencies

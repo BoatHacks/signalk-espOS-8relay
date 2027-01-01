@@ -68,7 +68,7 @@ the OTA image instead.
 
 ### 3.1 Build it
 
-You need ESP-IDF v6.0.3 (see Espressif's installation guide). Then, from
+You need ESP-IDF v6.1.1 (see Espressif's installation guide). Then, from
 the repository root:
 
 ```sh
@@ -138,7 +138,9 @@ hardware*:
 2. Connect to it; a setup page opens. Choose your boat's WiFi network, or
    skip this if you use Ethernet only.
 3. Open the device's web page (at `espos-xxxx.local` or its IP address) and
-   go through the settings in section 6.
+   go through the settings in section 6. Until an API key is set, the board
+   refuses other names, such as `relay.fritz.box` from your router, with
+   "403 forbidden_host".
 4. On the SignalK server, approve the device's access request
    (Security → Access Requests). Without approval it can't publish or be
    switched from SignalK.
