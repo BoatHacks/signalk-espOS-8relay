@@ -367,7 +367,9 @@ TEST_CASE("alerts: an MFD's acknowledge turns the alert Acknowledged until it cl
     n2k_alerts_tick(&a, true, 0x02, 10, &out);
     uint8_t p[N2K_ALERT_RESPONSE_LEN];
     response(2, N2K_ALERT_TYPE_ALARM, 1, NAME, N2K_ALERT_RESPONSE_ACKNOWLEDGE, p);
+    TEST_ASSERT_EQUAL_HEX8(0, n2k_alerts_acked_mask(&a));
     TEST_ASSERT_TRUE(n2k_alerts_on_response(&a, p, sizeof(p)));
+    TEST_ASSERT_EQUAL_HEX8(0x02, n2k_alerts_acked_mask(&a));
     sent.status = 0;
     n2k_alerts_tick(&a, true, 0x02, 20, &out);
     TEST_ASSERT_EQUAL(1, sent.status);

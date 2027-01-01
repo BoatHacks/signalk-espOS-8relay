@@ -120,6 +120,18 @@ static bool repeat_active(const schedule_cfg_t *sc, const espos_time_parts_t *lo
     return (now_min % sc->period_min) < sc->on_min;
 }
 
+uint8_t schedule_eval_held_relays(void)
+{
+    uint8_t held = 0;
+    for (int i = 0; i < SCHEDULE_MAX_ENTRIES; i++) {
+        const entry_state_t *e = &s.entries[i];
+        if (e->valid && e->active && e->relay >= 1 && e->relay <= 8) {
+            held |= (uint8_t)(1u << (e->relay - 1));
+        }
+    }
+    return held;
+}
+
 void schedule_eval_tick(const device_config_t *cfg, bool time_valid, const espos_time_parts_t *local, double lat,
                          double lon)
 {

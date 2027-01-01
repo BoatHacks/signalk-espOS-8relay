@@ -44,6 +44,8 @@ static struct {
     // the ones whose alarm is set to buzz.
     atomic_uchar input_mask;
     atomic_uchar input_buzz_mask;
+    atomic_uchar input_ack_mask;  // acknowledged since the input turned on
+    uint8_t input_level[BOARD_CHANNELS];  // indicator_update_config() only
 
     // Event chirps (plan 19, issue #14). `tones`/`n_tones` are written by
     // indicator_update_config() (the I/O task) and read by indicator_task();
@@ -114,7 +116,8 @@ static void indicator_task(void *arg)
         // the buzzer is enabled for health alarms, and wins over one: it is
         // the alarm someone set up for a physical danger (a bilge float
         // switch), while a health alarm still shows on the LED.
-        const uint8_t input_alarms = atomic_load(&s.input_mask) & atomic_load(&s.input_buzz_mask);
+        const uint8_t input_alarms = atomic_load(&s.input_mask) & atomic_load(&s.input_buzz_mask) &
+                                     (uint8_t)~atomic_load(&s.input_ack_mask);
         const bool alarm = input_alarms != 0 || (state == INDICATOR_ALARM && atomic_load(&s.buzzer_enabled));
 
         // Priority, highest first (plan 19): the BOOT-button override (LED
@@ -231,6 +234,13 @@ void indicator_update_config(const device_config_t *cfg)
         }
     }
     atomic_store(&s.input_buzz_mask, buzz);
+    // A raised or lowered level is a new alarm, as on NMEA 2000.
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        if (s.input_level[i] != (uint8_t)cfg->inputs[i].alarm) {
+            s.input_level[i] = (uint8_t)cfg->inputs[i].alarm;
+            atomic_fetch_and(&s.input_ack_mask, (uint8_t)~(1u << i));
+        }
+    }
 
     // `tone_t` is too big (RTTTL_MAX_NOTES notes each) for a whole
     // array of them to be a stack local -- indicator_update_config() runs on
@@ -260,6 +270,16 @@ void indicator_update_config(const device_config_t *cfg)
 void indicator_set_inputs(uint8_t mask)
 {
     atomic_store(&s.input_mask, mask);
+    atomic_fetch_and(&s.input_ack_mask, mask);  // off again: the next trip sounds
+}
+
+void indicator_ack_input(uint8_t channel)
+{
+    if (channel < 1 || channel > BOARD_CHANNELS) {
+        return;
+    }
+    const uint8_t bit = (uint8_t)(1u << (channel - 1));
+    atomic_fetch_or(&s.input_ack_mask, bit & atomic_load(&s.input_mask));
 }
 
 void indicator_set_override(indicator_override_t override)

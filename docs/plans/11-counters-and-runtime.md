@@ -79,15 +79,10 @@ Host tests for `counters` (new `counters_test`):
   to protect the flash from), and the UX of "I reset it and a moment later
   it reappeared" seemed worse than one extra flash write. Not explicit in
   the plan. **Decided 2026-09-27: keep it.**
-- **Factory reset (plan 14) does not clear counters.** Plan 14 was written
-  before this component existed and only notes "no cycle counters exist
-  yet, issue #4" for its own future reference; it isn't wired up here.
-  Counters are treated as belonging to the physical channel (the plan's
-  own open question about bank-id changes points the same way), so a
-  factory reset — which does forget the SignalK token and `hold` state —
-  leaves counters alone; only the per-channel Reset button clears them.
-  **Decided 2026-09-27: leave counters alone on factory reset** — they're
-  device wear-history, not configuration.
+- **Factory reset (plan 14) clears the counters too.** It was decided
+  2026-09-27 to leave them alone, as device wear history, but
+  `espos_config_factory_reset()` erases the whole `nvs` partition, which
+  holds them. The behaviour is kept and documented (plan 22, finding 4.2).
 
 ## Files to Create/Modify
 - `components/counters/` (new)

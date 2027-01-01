@@ -175,6 +175,17 @@ void n2k_alerts_tick(n2k_alerts_t *a, bool inputs_ready, uint8_t input_mask, uin
     }
 }
 
+uint8_t n2k_alerts_acked_mask(const n2k_alerts_t *a)
+{
+    uint8_t mask = 0;
+    for (int i = 0; i < BOARD_CHANNELS; i++) {
+        if (a->ch[i].active && a->ch[i].acked) {
+            mask |= (uint8_t)(1u << i);
+        }
+    }
+    return mask;
+}
+
 bool n2k_alerts_on_response(n2k_alerts_t *a, const uint8_t *data, size_t len)
 {
     n2k_alert_response_t r;

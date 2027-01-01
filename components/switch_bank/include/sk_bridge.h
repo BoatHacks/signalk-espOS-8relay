@@ -16,6 +16,7 @@ extern "C" {
 #endif
 
 typedef esp_err_t (*sk_put_handler_t)(const char *path, const char *value_json, void *arg);
+typedef void (*sk_value_handler_t)(const char *value_json, void *arg);
 
 // The espOS SignalK calls the bridge uses (espos_sk_* on the device).
 typedef struct {
@@ -26,6 +27,8 @@ typedef struct {
     // Input alarms (plan 10, issue #3): raw JSON, used for the
     // notifications.*.state SignalK Notification object.
     esp_err_t (*publish_json)(const char *path, const char *value_json);
+    // Call `cb` with each new value of `path`. May be NULL.
+    esp_err_t (*subscribe)(const char *path, sk_value_handler_t cb, void *arg);
 } sk_api_t;
 
 // Relays, inputs and the clock (relay_ctrl / input_sense on the device).
@@ -40,6 +43,9 @@ typedef struct {
     // (counters, plan 11).
     void (*relay_counters)(uint8_t channel, uint32_t *cycles, uint32_t *runtime_s);
     void (*input_counters)(uint8_t channel, uint32_t *cycles, uint32_t *runtime_s);
+    // Input `channel`'s alarm was silenced or acknowledged on the server.
+    // Called on the stream task. May be NULL.
+    void (*alarm_acked)(uint8_t channel);
 } sk_bridge_io_t;
 
 // Create the bridge's lock. Call before anything that can call into the
