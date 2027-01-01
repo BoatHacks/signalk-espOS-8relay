@@ -1,11 +1,11 @@
 dependencies:
   idf: ">=6.1.0,<6.2.0"
   signalk-espos/espos_sk:
-    version: "0.45.1"
+    version: "0.46.0"
     rules:
       - if: "target != linux"
   signalk-espos/espos_n2k:
-    version: "0.45.1"
+    version: "0.46.0"
     rules:
       - if: "target != linux"
   espressif/cjson: "^1.7.19"

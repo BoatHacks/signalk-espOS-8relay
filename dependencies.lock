@@ -68,7 +68,7 @@ dependencies:
       type: service
     version: 1.23.4
   signalk-espos/espos_config:
-    component_hash: 8e0c3f453ca2cb3efc16abd35dbfe3bc7f732bcbdcfeb40a20385ffd018b71b5
+    component_hash: d60ae71d3d4ec920f9a4cbd4c9e4b13c10fc709fd282e00272caac37a4527cf2
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -80,13 +80,13 @@ dependencies:
     - name: signalk-espos/espos_health
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_core:
-    component_hash: 345ea72c8fefbaaf98f8c099a7c97f70ba0c98d6fa4a270f990f5b28247cfb97
+    component_hash: f1c274714d6861f0238f430abed6df0323ca8e060316ff9c6a0939fa99a2fbba
     dependencies:
     - name: idf
       require: private
@@ -94,43 +94,43 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_health
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_log
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_net
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_time
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_wifi
       registry_url: https://components.espressif.com
       require: private
       rules:
       - if: target not in [esp32h2, esp32h21, esp32h4]
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_event:
-    component_hash: 3a9e8bd4b562dd1342b512e2cdb7f788257ec77b7af815ee7ef7b3260dca3bc0
+    component_hash: fd619be2b61545250b7076c83deec1f7680d2c84e75a03260963499084aa6a7d
     dependencies:
     - name: idf
       require: private
@@ -138,9 +138,9 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_health:
-    component_hash: f69a6b1cd6e1c310debd4297a2ed86c18981f93e77cf91aa51a43e1554e792fe
+    component_hash: 089425037bed61915f92cce866bf4a7a71725e2952c4bf011611bc786bf52dd5
     dependencies:
     - name: idf
       require: private
@@ -148,9 +148,9 @@ dependencies:
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_httpd:
-    component_hash: f7adab6a06018b5ed196310cc16f334cba4b4ab7c8d1334faff428f2c61a2746
+    component_hash: a4f64735057908c72aed7168cbf931ae7c5a6165746f21fcf6596a704b28516a
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -168,25 +168,25 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_health
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_log
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_log:
-    component_hash: c319288d6ad984268baa50b1058156f66b69e044b74e28b6e40552c75c28d2ea
+    component_hash: 9c46af30a28d35bd4173e88ba91cefd443fe90bd69deec2134d3412b967c5a77
     dependencies:
     - name: idf
       require: private
@@ -194,9 +194,9 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_n2k:
-    component_hash: 1efac0b900f38a672e6a9516591cc3b0b54b238e9107c66d1dcb28dd737e3ed7
+    component_hash: 4819e69e9d902656b9c9602a5f224166444c1f888d22ba4c3959bdf15c4037c6
     dependencies:
     - name: espressif/mdns
       registry_url: https://components.espressif.com
@@ -210,13 +210,13 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_net:
-    component_hash: 34dc96d5d183c37966d1e8b9989990a66264a368b1b56eabef1fa26cc3b40d4f
+    component_hash: ec79c8ce875d5f88ec585c6ca111a51cdb08dcc153a43953a287e07f3d8598f3
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -234,21 +234,21 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_ota:
-    component_hash: 7845b7b696152a6a20befdafcfd175712219607fb5022abe550360d516413c57
+    component_hash: 2ab0ee92720383bf85a2dcfe145f1c12d5f0b32ea2da5b0b9ed5bf9855a09b5e
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -260,25 +260,25 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_net
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_sk:
-    component_hash: 65e148cc8be72997cb95387d8feb1c8a87ebcb756963523efb9c0af11bb91695
+    component_hash: 2958370fa37c62d315e15a1b2df3da849f330f2b786fb857539f0276b0605027
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -290,33 +290,33 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_health
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_net
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_time
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_time:
-    component_hash: 21fdceda831f69c06bae41678e6ec62cc79945ecfa1e24c40cb65491fe64a75b
+    component_hash: 937e050eb13d6fcc25dac837b7fab898cbb60646f53d3fb204b6322f2f8737d5
     dependencies:
     - name: idf
       require: private
@@ -324,21 +324,21 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 0.45.1
+    version: 0.46.0
   signalk-espos/espos_wifi:
-    component_hash: 5ce91aeaa6d9d41c97aea0856d8aab8e183f4d2ed3f71aa7dbc57c73a1099c06
+    component_hash: 8e49f9b09337cd72d7f398ea511bd0fae1b616f5f4e6e5b6d8d585ae2dab0793
     dependencies:
     - name: espressif/cjson
       registry_url: https://components.espressif.com
@@ -362,27 +362,27 @@ dependencies:
     - name: signalk-espos/espos_config
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_event
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_health
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_httpd
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     - name: signalk-espos/espos_net
       registry_url: https://components.espressif.com
       require: private
-      version: ^0.45.1
+      version: ^0.46.0
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 0.45.1
+    version: 0.46.0
   ttlappalainen/nmea2000:
     component_hash: 24102e8d790203e5c50164580d991826b055298fc9d27ceff369635dc4678401
     dependencies: []
@@ -406,6 +406,6 @@ direct_dependencies:
 - signalk-espos/espos_sk
 - signalk-espos/espos_time
 - ttlappalainen/nmea2000
-manifest_hash: 534cc4969ab2e714ccfe5f98fb2ef1956c158babd09bc55246d28e725b8817a9
+manifest_hash: 681851185b1d287893a7513b9aaaaba0b0592d3eb492c29ba23229d8d5ce6a25
 target: esp32s3
 version: 3.0.0

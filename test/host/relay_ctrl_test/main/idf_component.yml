@@ -1,2 +1,2 @@
 dependencies:
-  signalk-espos/espos_health: "0.45.1"
+  signalk-espos/espos_health: "0.46.0"

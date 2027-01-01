@@ -53,7 +53,7 @@ CONFIG_ESP_TASK_WDT_PANIC=y
 # Sockets for everything at once: espOS's web server and event streams,
 # the SignalK stream and its HTTP calls, the candump server and its
 # clients, the setup portal's DNS responder, BLE control and OTA. 20 is
-# the floor espOS 0.45.1 checks for at configure time. IDF's default of
+# the floor espOS 0.46.0 checks for at configure time. IDF's default of
 # 10 ran out when a browser was on the setup page as SignalK connected.
 CONFIG_LWIP_MAX_SOCKETS=20
 
